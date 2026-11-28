@@ -1,19 +1,19 @@
 {
- "erzeugt": "2026-11-14",
+ "erzeugt": "2026-11-28",
  "quellen": {
   "familienakte": {
    "repo": "lausiklauskn-png/Meine-Familienakte",
-   "commit": "471f018",
+   "commit": "9331a50",
    "dateien": {
-    "lib/maske/maske.ts": "42287948ea24e99f05e1ab1757c82e1f094ae217d0e2307fbcbfe2154ecc78bb",
-    "lib/maske/ki-auftrag.ts": "daae3d910f8192464d0a39cca1650c4a1c776062b4fba92649ff87d3e8866881",
+    "lib/maske/maske.ts": "b894ba3da54a9732801e07ed2ce6584f04ff863efa2c58a90a99e17b95ee8cc2",
+    "lib/maske/ki-auftrag.ts": "7f4098aa230402f78b6897bc6b3e5d3851d7053edfe937b4ea5a95376117d4c3",
     "lib/maske/namensmuster.ts": "fb513b6bb087720d13d64687c66932f44771ace8c6c3af54af94394cb8349530",
     "src/public/vendor/maske/25_pseudonym.js": "8c3092babee80b8fce2c6607cc4c8ced4bbef4addf31a5f0f3de6ba5c92c2ad7"
    }
   },
   "datei-organizer": {
    "repo": "lausiklauskn-png/Datei-Organizer",
-   "commit": "63ccd30",
+   "commit": "9c00353",
    "dateien": {
     "lib/bausteine/typen.ts": "b0314ab7ca6b2025bd2b724a5b6ad1bfc47fcfef8e65f93b1d23d882cf8957d0",
     "lib/bausteine/dateiart.ts": "abfbef5f64341f87ac7630da45aea283866a0cc592e79dec05d8282ebd1fc7ca",
