@@ -1,7 +1,7 @@
 {
   "name": "pseudodoc",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "PseudoDoc – Dateien prüfen, pseudonymisieren, sicher weitergeben. Alles auf dem Gerät.",
   "engines": {
