@@ -58,7 +58,7 @@ echo "== öffentlicher Schlüssel:"; openssl pkey -in signatur.pem -pubout | sed
 main-Commit, `bestaetigung` = `ja`) und „PseudoDoc Pro Windows veröffentlichen“. Die Läufe bauen, signieren, prüfen, veröffentlichen,
 unterschreiben den Feed und laden nach `family-projekt.de/updates/pseudodoc/` hoch.
 
-**0.2.1 veröffentlichen** (vorbereitet 22.12.2026, nur auf Klaus' Wort), beide Läufe von `main`, in dieser Reihenfolge:
+**0.2.1** – ✅ veröffentlicht am 22.12.2026 (Nachweis `docs/VEROEFFENTLICHUNG-0.2.1.json`; nicht erneut ausgeben, nächste 0.2.2). Ablauf (nur auf Klaus' Wort), beide Läufe von `main`, in dieser Reihenfolge:
 1. `android-release.yml`: `tag` = `v0.2.1`, `commit` = voller aktueller `main`-Commit (Prüfung „android“ dort grün), `bestaetigung` = `ja`,
    `entwurf_freigeben` = aus. Legt das Release `v0.2.1` an.
 2. Danach `windows-release.yml`: `bestaetigung` = `ja`. Hängt den Installer an dasselbe Release; ohne Release bricht der letzte Schritt ab.
