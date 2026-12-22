@@ -35,6 +35,10 @@ Tablet; große Ordner (kein Anhalten/Weitermachen); Gesichtserkennung (im Test-C
 3. **Verbindung (aus, bis Klaus freischaltet):** Familienakte-Pseudo-Fenster „An PseudoDoc“, Profile aus dem Pro-Tresor (Fach `profile`),
    Private Brain Pro (Mails). Die Seite „Pseudonymisierer“ im Datei-Organizer auf PseudoDoc umlenken.
 4. Große Ordner in Blöcken; Bilder in PDFs mit Textebene schwärzen; Handschrift-Hinweis.
+5. **Vorgemerkt für eine Fassung nach 0.2.1 (Hinweis aus dem Datei-Organizer, 22.12.2026): „darf bleiben“ verdeckt zu viel.** Steht „Ole
+   Brink“ auf „darf bleiben“ und „Brink“ allein in der Zuordnung, kommt „Ole ⟦NAME-2⟧“ heraus. Kein Leck. Nachgestellt in
+   `freiVerdecken` und `auftragMaskieren`. Ursache: `bekannteEinsetzen` (`lib/maske/ki-auftrag.ts`, Quelle Familienakte) lässt nur stehen,
+   was genau dem Eintrag entspricht. Beim Beheben: „Brink“ allein und „Mara Brink“ müssen verdeckt bleiben; Probe für beide Wege.
 
 ## Fragen an Klaus
 
