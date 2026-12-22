@@ -148,7 +148,21 @@ try {
   soll("Bild für die KI: keine Metadaten-Abschnitte (nur Bilddaten)", !pngAbschnitte(png).some((c) => METADATEN_PNG.test(c)), pngAbschnitte(png).join(","));
   const pix = await page.evaluate(async (b64) => { const bm = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))])); const c = new OffscreenCanvas(bm.width, bm.height); const g = c.getContext("2d"); g.drawImage(bm, 0, 0); return [...g.getImageData(600, 537, 1, 1).data]; }, png.toString("base64"));
   soll("Kennzeichen im Bild für die KI schwarz", pix[0] < 10 && pix[1] < 10 && pix[2] < 10, pix.join(","));
+  // Eigener Auftrag mit erfundenem Namen, Telefon und IBAN: auf keinem Weg im Klartext (Zwischenablage, ZIP, Datei, Speicher).
+  const FREI = /Petra|Musterfrau|0171|9876543|DE75|1261 99/;
+  await page.fill("[data-frei]", "Schreib an Frau Petra Musterfrau, Telefon 0171 9876543, IBAN DE75 5121 0800 1245 1261 99, wegen Ratenzahlung.");
+  await page.waitForTimeout(1200);
+  await page.click("[data-kopieren]");
+  await page.waitForTimeout(500);
+  const freiAblage = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType("text/plain")).text());
+  soll("Eigener Auftrag, Zwischenablage: Name, Telefon, IBAN verdeckt", freiAblage.includes("Schreib an Frau ⟦") && !FREI.test(freiAblage), freiAblage.slice(0, 400));
+  soll("Eigener Auftrag: Seite zeigt, was hinausgeht", !FREI.test(await page.locator("[data-frei-fassung]").textContent({ timeout: 2000 }).catch(() => "Petra")));
+  const freiZip = await laden(() => page.click("[data-zip]"));
+  const freiMd = new TextDecoder().decode(await zipEintrag(new Uint8Array(freiZip.bytes), "2-Fuer-die-KI/AUFTRAG.md"));
+  soll("Eigener Auftrag, ZIP: verdeckt", freiMd.includes("Schreib an Frau ⟦") && !FREI.test(new TextDecoder().decode(freiZip.bytes)));
+  const freiTok = freiMd.match(/Schreib an Frau (⟦[^⟧]+⟧)/)?.[1] || "⟦FEHLT-1⟧";
   const md = await laden(() => page.click("[data-als-datei]"));
+  soll("Eigener Auftrag, Datei: verdeckt", !FREI.test(md.bytes.toString()));
   soll("Als Datei (.md)", md.name.endsWith("fuer die KI.md") && md.bytes.toString().includes("## D02"), md.name);
   soll("Kein Aufruf ins Netz", fremd.length === 0, fremd.join(" "));
 
@@ -156,10 +170,11 @@ try {
   const tok = ablage.text.match(/⟦NAME-\d+⟧|⟦PERSON-\d+⟧/)?.[0];
   await page.click("[data-zum-rueckweg]");
   await page.waitForSelector("[data-antwort]");
-  await page.fill("[data-antwort]", `${auftragMd.split("\n")[1]}\nSehr geehrte Damen und Herren,\nhiermit widerspricht ${tok} der Nachzahlung. ⟦NAME-99⟧`);
+  await page.fill("[data-antwort]", `${auftragMd.split("\n")[1]}\nSehr geehrte Damen und Herren,\nhiermit widerspricht ${tok} der Nachzahlung. ⟦NAME-99⟧ Gruß an ${freiTok}.`);
   await page.click("[data-zurueckfuehren]");
   const zurueck = await page.locator("[data-ergebnis-text]").inputValue();
   soll("Echter Name wieder drin, Auftragskopf weg", !zurueck.includes(tok) && /Testfeld|Brink/.test(zurueck) && !zurueck.includes("⟦AUFTRAG"), zurueck);
+  soll("Name aus dem eigenen Auftrag kommt zurück", zurueck.includes("Gruß an Petra Musterfrau."), zurueck);
   soll("Unbekannter Platzhalter gemeldet", (await page.locator("[data-offen]").textContent()).includes("⟦NAME-99⟧"));
   soll("Rückweg-Bericht: Achtung, Platzhalter erfunden und übrig", (await page.locator("[data-ergebnis=text] [data-bericht=achtung]").count()) === 1 && (await page.locator("[data-ergebnis=text] [data-punkt=PLATZHALTER-ERFUNDEN]").count()) === 1 && (await page.locator("[data-ergebnis=text] [data-punkt=PLATZHALTER-UEBRIG]").count()) === 1);
   await page.locator("[data-ergebnis-text]").fill(zurueck.replace("⟦NAME-99⟧", "Bitte überweisen an DE02120300000000202051.\u200b"));
@@ -181,6 +196,7 @@ try {
   soll("Ergebnis löschen", (await page.locator("[data-ergebnis=text]").count()) === 0);
   const roh = await page.evaluate(() => new Promise((ok) => { const r = indexedDB.open("pseudodoc"); r.onsuccess = () => { const t = r.result.transaction("auftraege").objectStore("auftraege").getAll(); t.onsuccess = () => ok(JSON.stringify(t.result)); }; }));
   soll("Gespeichert ohne Klartext (Zuordnung und Dateinamen verschlüsselt)", roh.length > 50 && !/Testfeld|Brink|DE89|Lindenweg|Hausverwaltung|Parkplatz/.test(roh));
+  soll("Gespeichert: eigener Auftrag nur verdeckt", !FREI.test(roh));
   await page.click("[data-erledigt]");
   await page.waitForSelector("[data-keine-auftraege]");
   soll("Erledigt löscht den Auftrag", true);

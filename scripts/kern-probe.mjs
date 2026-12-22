@@ -2,7 +2,7 @@
 // nichts Persönliches im Ordner für die KI, Rückweg, Bildstellen, Flächen, ZIP/Word, kein Netzweg.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { sauber, auftragMaskieren, kiDateien, antwortenZurueck, stellenImBild, kennzeichenImBild, kennung, allesInEinerDatei } from "../lib/pseudo/auftrag.ts";
+import { sauber, auftragMaskieren, freiVerdecken, auftragText, kiDateien, antwortenZurueck, stellenImBild, kennzeichenImBild, kennung, allesInEinerDatei } from "../lib/pseudo/auftrag.ts";
 import { box, drin, inBox, anfasserZiehen, vieleckDoppeltipp, Verlauf, ausPixeln } from "../lib/pseudo/flaechen.ts";
 import { zipBauen, docxBauen } from "../lib/pseudo/pakete.ts";
 import { zipEintrag, officeText } from "../lib/bausteine/zip.ts";
@@ -31,7 +31,7 @@ const tokMara = Object.keys(r.map).find((k) => r.map[k] === "Mara Testfeld");
 ok("Gleiche Person, gleicher Platzhalter in Brief und Vereinbarung", tokMara && r.stuecke[0].fassung.includes(tokMara) && r.stuecke[1].fassung.includes(tokMara), tokMara);
 ok("AGB: Firma, Paragraf, Betrag und Frist bleiben lesbar", r.stuecke[2].fassung.includes("Schirmchen Versicherung GmbH") && r.stuecke[0].fassung.includes("412,50 €") && r.stuecke[0].fassung.includes("31.12.2026"));
 
-const wahl = { ziel: "antwort", stile: ["freundlich", "kurz"], frei: "Bitte um Ratenzahlung.", brief: "D01" };
+const wahl = { ziel: "antwort", stile: ["freundlich", "kurz"], frei: freiVerdecken(p, "Bitte um Ratenzahlung.", { verdecken: [], bleibt: [] }, r.map).frei, brief: "D01" };
 const dateien = kiDateien(wahl, r.stuecke);
 const alles = dateien.map((d) => d.text).join("\n");
 ok("Ordner für die KI: kein Klarwert, kein echter Dateiname, keine Zuordnung", !geheim.some((g) => alles.includes(g)) && !alles.includes("Datei 0.txt") && !Object.values(r.map).some((v) => v.length > 3 && alles.includes(v)));
@@ -39,6 +39,38 @@ ok("Auftrag nennt Stil und Brief", alles.includes("freundlich und zugewandt") &&
 ok("Eine Datei für die KI enthält alle drei", ["## D01", "## D02", "## D03"].every((k) => allesInEinerDatei(wahl, r.stuecke).includes(k)));
 const weg = kiDateien(wahl, r.stuecke.map((s, i) => (i === 2 ? { ...s, weglassen: true } : s)));
 ok("Abgewählte Datei geht nicht hinaus", !weg.some((d) => d.name === "D03.txt") && !weg.find((d) => d.name === "ALLES-IN-EINER-DATEI.md").text.includes("## D03"));
+
+// Eigener Auftrag: der freie Text geht nur verdeckt hinaus (alles erfunden).
+{
+  const korr = { verdecken: [], bleibt: [] };
+  const hinaus = (frei) => { const w = { ziel: "frei", stile: [], frei, brief: "D01" }; return [auftragText(w, r.stuecke), allesInEinerDatei(w, r.stuecke), ...kiDateien(w, r.stuecke).map((d) => d.text)].join("\n"); };
+  const text = "Schreib an Frau Petra Musterfrau, Telefon 0171 9876543, sie zahlt auf DE02 1203 0000 0000 2020 51. Mara Testfeld soll drei Raten bekommen.";
+  const klar = ["Petra", "Musterfrau", "0171", "9876543", "DE02", "2020 51", "Mara", "Testfeld"];
+  const steht = (t, l = klar) => l.filter((k) => t.includes(k));
+  let abgefangen = "", abbruch = "";
+  try { abgefangen = hinaus(text); } catch (e) { abbruch = String(e.message); }
+  ok("Eigener Auftrag unverdeckt: Abbruch, nichts im Klartext", abbruch && !steht(abgefangen + abbruch).length, steht(abgefangen).join(", "));
+  for (const [was, falsch] of [["mit eingetippter Marke", `⟦PSEUDONYMISIERT v1⟧ ${text}`], ["als selbst gebautes Objekt", { text }], ["als Kopie eines verdeckten Texts", { ...freiVerdecken(p, text, korr, r.map).frei, text }]])
+    assert.throws(() => hinaus(falsch), /nicht verdeckt/, was);
+  ok("Marke, eigenes Objekt und Kopie gelten nicht als verdeckt", true);
+  const f = freiVerdecken(p, text, korr, r.map);
+  const t = hinaus(f.frei);
+  ok("Eigener Auftrag verdeckt: Name, Telefon, IBAN nicht im Klartext", f.leck === null && !steht(t).length && t.includes("drei Raten bekommen"), steht(t).join(", ") + " | " + f.frei?.text);
+  ok("Eigener Auftrag: gleiche Person, gleicher Platzhalter wie in den Dateien", f.frei.text.includes(tokMara), f.frei.text);
+  ok("Eigener Auftrag: Rückweg mit der erweiterten Zuordnung", antwortenZurueck(p, [{ name: "a.md", text: f.frei.text }], f.map)[0].text === text, antwortenZurueck(p, [{ name: "a.md", text: f.frei.text }], f.map)[0].text);
+  const frei = (x, k = korr) => freiVerdecken(p, x, k, r.map).frei.text;
+  const drei = Object.keys(r.map).slice(0, 3).join(" ");
+  for (const [was, x, l] of [
+    ["Marke davor", `⟦PSEUDONYMISIERT v1⟧ ${text}`, klar], ["drei Platzhalter davor", `${drei} ${text}`, klar], ["Klammer dahinter", "Mara Testfeld ⟧ zahlt", klar],
+    ["erfundener Platzhalter als Hülle", "⟦TEL-01719876543⟧", ["9876543"]], ["Nullbreiten-Zeichen", "Frau Mus\u200Bterfrau", klar],
+    ["Nachname allein", "Testfeld soll zahlen", klar], ["Vorname allein", "Sag Mara Bescheid", klar], ["klein geschrieben", "frag mara testfeld", ["mara", "testfeld"]],
+    ["Telefon mit Klammern", "ruf (0171) 9876543 an", klar], ["Telefon ohne Lücke", "ruf 01719876543 an", klar], ["IBAN mit Tippfehler", "auf DE03 1203 0000 0000 2020 51", ["DE03", "1203", "2020"]], ["IBAN klein, ohne Lücke", "auf de02120300000000202051", ["de02", "2020"]],
+    ["Mail", "an petra@example.org", ["petra", "example"]]]) ok(`Eigener Auftrag, ${was}: verdeckt`, !steht(frei(x), l).length, frei(x));
+  ok("Eigener Auftrag: bekannte Platzhalter bleiben stehen", frei(`Nenne ${drei} nicht.`) === `Nenne ${drei} nicht.`, frei(`Nenne ${drei} nicht.`));
+  ok("Eigener Auftrag: Datum, Betrag und Bitte bleiben lesbar", frei("Bitte um Ratenzahlung in drei Raten bis 01.12.2026, je 137,50 €.") === "Bitte um Ratenzahlung in drei Raten bis 01.12.2026, je 137,50 €.", frei("Bitte um Ratenzahlung in drei Raten bis 01.12.2026, je 137,50 €."));
+  ok("Eigener Auftrag: „darf bleiben“ gilt auch hier", frei("Ole Brink fragen", { verdecken: [], bleibt: ["Ole Brink"] }) === "Ole Brink fragen", frei("Ole Brink fragen", { verdecken: [], bleibt: ["Ole Brink"] }));
+  ok("Eigener Auftrag leer: Auftrag geht ohne", ["", "  ", null].every((x) => hinaus(x).includes("# Auftrag")) && freiVerdecken(p, " ", korr, r.map).frei === null);
+}
 
 // Zweiter Durchgang mit „darf bleiben“
 const r2 = auftragMaskieren(p, stuecke, { verdecken: ["Stellplatz"], bleibt: ["Hausverwaltung Brink"] });

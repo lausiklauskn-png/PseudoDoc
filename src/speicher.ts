@@ -45,6 +45,9 @@ async function geraeteSchluessel(): Promise<CryptoKey> {
   return k;
 }
 
+/** Bis 0.2.0 stand der eigene Auftrag unverdeckt in `wahl.frei` (Zeichenkette). Gespeichert wird nur noch die verdeckte Fassung. */
+const ohneKlartext = (w: AuftragWahl): AuftragWahl => (typeof (w?.frei as unknown) === "string" ? { ...w, frei: null } : w);
+
 type Geheim = { map: Record<string, string>; originalNamen: Record<string, string>; korrektur?: Korrektur };
 async function verschluesseln(k: CryptoKey, g: Geheim) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -59,14 +62,14 @@ async function entschluesseln(k: CryptoKey, z: { iv: string; daten: string }): P
 export async function speichern(a: Auftrag, map: Record<string, string>) {
   const k = await geraeteSchluessel();
   const zuordnung = await verschluesseln(k, { map, originalNamen: a.originalNamen, korrektur: a.korrektur });
-  await tun("auftraege", "readwrite", (s) => s.put({ ...a, originalNamen: {}, korrektur: { verdecken: [], bleibt: [] }, zuordnung, geaendert: Date.now() }, a.id));
+  await tun("auftraege", "readwrite", (s) => s.put({ ...a, wahl: ohneKlartext(a.wahl), originalNamen: {}, korrektur: { verdecken: [], bleibt: [] }, zuordnung, geaendert: Date.now() }, a.id));
 }
 
 export async function laden(id: string): Promise<{ auftrag: Auftrag; map: Record<string, string> } | null> {
   const a = await tun<Auftrag | undefined>("auftraege", "readonly", (s) => s.get(id));
   if (!a?.zuordnung) return null;
   const g = await entschluesseln(await geraeteSchluessel(), a.zuordnung);
-  return { auftrag: { ...a, originalNamen: g.originalNamen || {}, korrektur: g.korrektur || a.korrektur }, map: g.map };
+  return { auftrag: { ...a, wahl: ohneKlartext(a.wahl), originalNamen: g.originalNamen || {}, korrektur: g.korrektur || a.korrektur }, map: g.map };
 }
 
 /** Alle Aufträge, neueste zuerst; abgelaufene (90 Tage) werden dabei gelöscht. */
@@ -74,6 +77,7 @@ export async function alle(): Promise<Auftrag[]> {
   const liste = await tun<Auftrag[]>("auftraege", "readonly", (s) => s.getAll());
   const grenze = Date.now() - HALTBAR_TAGE * 864e5;
   for (const a of liste.filter((x) => x.geaendert < grenze)) await loeschen(a.id);
+  for (const a of liste) if (a.geaendert >= grenze && ohneKlartext(a.wahl) !== a.wahl) { a.wahl = ohneKlartext(a.wahl); await tun("auftraege", "readwrite", (s) => s.put(a, a.id)); }
   return liste.filter((x) => x.geaendert >= grenze).sort((a, b) => b.geaendert - a.geaendert);
 }
 
