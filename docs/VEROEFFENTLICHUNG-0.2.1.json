@@ -1,0 +1,32 @@
+{
+  "app": "PseudoDoc Pro",
+  "fassung": "0.2.1",
+  "stand": "VORLAGE – vorbereitet 22.12.2026, NICHT veröffentlicht. Leere Felder (null) nach den Läufen ausfüllen, dann diese Zeile löschen.",
+  "datum": null,
+  "freigabe": null,
+  "inhalt": "Eigener Auftrag (freier Text) geht nur verdeckt an die KI und wird nur verdeckt gespeichert; Zeile „So geht es hinaus“; Maske aus der Familienakte nachgezogen.",
+  "android": {
+    "datei": "PseudoDoc-Pro-0.2.1.apk",
+    "versionCode": 21,
+    "bytes": null,
+    "sha256": null,
+    "zertifikat_sha256": "53bea630e03851d72b0757730297a757af317e88cb9343e181a370cf50ad52b9",
+    "commit": null,
+    "lauf": null,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.1",
+    "geprueft": null
+  },
+  "windows": {
+    "datei": "PseudoDoc-Pro-Windows-0.2.1-x64-setup.exe",
+    "bytes": null,
+    "sha256": null,
+    "commit": null,
+    "lauf": null,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.1",
+    "server": "https://family-projekt.de/updates/pseudodoc/PseudoDoc-Pro-Windows-0.2.1-x64-setup.exe",
+    "geprueft": null
+  },
+  "basic": "https://lausiklauskn-png.github.io/PseudoDoc/",
+  "nicht_am_geraet": "Kein echtes Android-Gerät, kein Windows-PC geprüft",
+  "naechste_fassung": "0.2.2"
+}
