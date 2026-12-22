@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArchiveRestore, Camera, Copy, Download, Eye, FileDown, FileText, FolderOpen, Image as BildSymbol, KeyRound, Pencil, RotateCcw, Share2, ShieldAlert, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Info, Ablaufbild } from "./ui.tsx";
 import { Logo } from "./logo.tsx";
-import { auftragMaskieren, kiDateien, allesInEinerDatei, antwortenZurueck, stellenImBild, kennzeichenImBild, kennung as kennungAus, artName, korrekturAusText, auftragAusText, STILE, ZIELE as AUFGABEN, ORDNER, type Stueck, type AuftragWahl, type Zurueck } from "../lib/pseudo/auftrag.ts";
+import { auftragMaskieren, freiVerdecken, kiDateien, allesInEinerDatei, antwortenZurueck, stellenImBild, kennzeichenImBild, kennung as kennungAus, artName, korrekturAusText, auftragAusText, STILE, ZIELE as AUFGABEN, ORDNER, type Stueck, type AuftragWahl, type Zurueck } from "../lib/pseudo/auftrag.ts";
 import { ausPixeln, type Flaeche } from "../lib/pseudo/flaechen.ts";
 import { zipBauen, docxBauen } from "../lib/pseudo/pakete.ts";
 import { officeText } from "../lib/bausteine/zip.ts";
@@ -111,7 +111,7 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
   const [map, setMap] = useState<Record<string, string>>({});
   const [verdecken, setVerdecken] = useState("");
   const [bleibt, setBleibt] = useState("");
-  const [wahl, setWahl] = useState<AuftragWahl>({ ziel: "antwort", stile: [], frei: "" });
+  const [wahl, setWahl] = useState<Omit<AuftragWahl, "frei"> & { frei: string }>({ ziel: "antwort", stile: [], frei: "" });
   const [mitBildern, setMitBildern] = useState(true);
   const [auftragId, setAuftragId] = useState(neueId);
   const [name] = useState(stdName);
@@ -121,7 +121,7 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
   const [abdecken, setAbdecken] = useState<string | null>(null);
   const [weg, setWeg] = useState<Eintrag[]>([]);
   const [ziehen, setZiehen] = useState(false);
-  const [paket, setPaket] = useState<{ text: string; bild: Blob | null; bilder: File[] } | null>(null);
+  const [paket, setPaket] = useState<{ text: string; bild: Blob | null; bilder: File[]; map: Record<string, string>; wahl: AuftragWahl } | null>(null);
   const [vorschauen, setVorschauen] = useState<Record<string, string>>({});
   const urls = useRef(new Map<string, string>());
   const dateiWahl = useRef<HTMLInputElement>(null), ordnerWahl = useRef<HTMLInputElement>(null), kamera = useRef<HTMLInputElement>(null);
@@ -140,7 +140,9 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
   }, []);
 
   const bildUrl = (k: string, b?: Blob) => { if (!b) return ""; if (!urls.current.has(k)) urls.current.set(k, URL.createObjectURL(b)); return urls.current.get(k)!; };
-  const wahlMitId: AuftragWahl = useMemo(() => ({ ...wahl, auftragId }), [wahl, auftragId]);
+  // Der eigene Auftrag geht durch dieselbe Maske und Zuordnung wie die Dateien; `wahl.frei` (Klartext) bleibt in dieser Seite.
+  const frei = useMemo(() => p ? freiVerdecken(p, wahl.frei, korrekturAusText(verdecken, bleibt), map) : { frei: null, map, unsicher: [], leck: wahl.frei.trim() ? "Maske fehlt" : null }, [p, wahl.frei, verdecken, bleibt, map]);
+  const wahlMitId: AuftragWahl = useMemo(() => ({ ...wahl, frei: frei.frei, auftragId }), [wahl, frei, auftragId]);
   const raus = stuecke.filter((s) => !s.weglassen && (s.fassung || s.bild));
   const bilderRaus = raus.filter((s) => s.bild);
   const lecks = raus.filter((s) => s.leck);
@@ -166,12 +168,13 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       return s;
     });
     setEintraege(neu); setStuecke(fertig); setMap(r.map);
-    await merken(fertig, r.map, neu);
+    const f = freiVerdecken(p, wahl.frei, korrekturAusText(v, b), r.map);
+    await merken(fertig, f.map, neu, { ...wahlMitId, frei: f.frei });
   }
 
-  async function merken(st = stuecke, m = map, liste = eintraege) {
+  async function merken(st = stuecke, m = frei.map, liste = eintraege, w = wahlMitId) {
     const originalNamen = Object.fromEntries(liste.map((e) => [e.kennung, e.g.stueck.pfad]));
-    await speicher.speichern({ id: auftragId, name, erstellt: Date.now(), geaendert: Date.now(), wahl: wahlMitId, korrektur: korrekturAusText(verdecken, bleibt), stuecke: st.map(speicher.zumSpeichern), originalNamen }, m)
+    await speicher.speichern({ id: auftragId, name, erstellt: Date.now(), geaendert: Date.now(), wahl: w, korrektur: korrekturAusText(verdecken, bleibt), stuecke: st.map(speicher.zumSpeichern), originalNamen }, m)
       .catch(() => setMeldung({ text: "Konnte den Auftrag nicht auf dem Gerät merken (privates Fenster?). Zurückholen geht dann nur, solange diese Seite offen ist.", art: "halt" }));
     for (const e of liste) if (e.g.bild) await speicher.bildMerken(auftragId, e.kennung, e.g.bild).catch(() => {});
   }
@@ -232,12 +235,19 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       if (aus) { Object.values(vor).forEach(URL.revokeObjectURL); return; }
       setVorschauen((alt) => { Object.values(alt).forEach(URL.revokeObjectURL); return vor; });
       const mit = mitBildern ? bilder : [];
-      setPaket({ text: allesInEinerDatei(wahlMitId, stuecke), bild: await sammelbild(mit.map((f) => ({ name: f.name, blob: f }))), bilder: mit });
+      setPaket({ text: allesInEinerDatei(wahlMitId, stuecke), bild: await sammelbild(mit.map((f) => ({ name: f.name, blob: f }))), bilder: mit, map: frei.map, wahl: wahlMitId });
     })();
     return () => { aus = true; };
   }, [stuecke, eintraege, wahlMitId, mitBildern]);
 
+  /** Was hinausgeht, muss auch zurückkommen können: die Zuordnung genau dieses Pakets merken (samt Angaben aus dem eigenen Auftrag). */
+  async function hinausMerken(pk: NonNullable<typeof paket>) {
+    setMap((alt) => ({ ...alt, ...pk.map }));
+    await merken(stuecke, { ...frei.map, ...pk.map }, eintraege, pk.wahl);
+  }
+
   const gesperrt = () => {
+    if (frei.leck) { setMeldung({ text: "Halt: Im eigenen Auftrag steht noch eine Angabe im Klartext. Bitte umformulieren.", art: "halt" }); return true; }
     if (lecks.length) { setMeldung({ text: `Halt: In ${lecks.map((s) => s.kennung).join(", ")} steht noch ein verdeckter Wert im Klartext. Bitte ansehen und korrigieren.`, art: "halt" }); return true; }
     if (!raus.length) { setMeldung({ text: "Noch nichts zum Hinausgeben – zuerst eine Datei hineinlegen.", art: "halt" }); return true; }
     if (!paket) { setMeldung({ text: "Einen Augenblick – die Bilder werden noch abgedeckt.", art: "halt" }); return true; }
@@ -254,21 +264,23 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       {mitBild && was === "beides" && <> Kommt das Bild nicht mit? <button type="button" className="text-link" onClick={async () => setMeldung({ art: "gut", text: (await bildKopieren(paket!.bild!)) ? "Jetzt liegt das Bild in der Zwischenablage – noch einmal einfügen." : "Bild kopieren ging nicht – „Als Datei“ lädt die Bilder herunter." })} data-bild-nochmal>Bild noch einmal kopieren</button>.</>}
       {mitBild && was === "text" && <> Das Bild konnte der Browser nicht mitkopieren – <button type="button" className="text-link" onClick={() => void alsDatei()}>Bilder als Datei</button>.</>}
     </> });
-    await merken();
+    await hinausMerken(paket!);
   }
   async function alsDatei() {
     if (gesperrt()) return;
     await herunterladen(`PseudoDoc ${name} fuer die KI.md`, paket!.text, "text/markdown;charset=utf-8");
     for (const f of paket!.bilder) await herunterladen(f.name, f);
+    await hinausMerken(paket!);
     setMeldung({ art: "gut", text: `Gespeichert${paket!.bilder.length ? ` – dazu ${paket!.bilder.length} abgedeckte ${paket!.bilder.length === 1 ? "Bild" : "Bilder"}` : ""}. Bei der KI hochladen (Büroklammer).` });
   }
   async function alsZip() {
     if (gesperrt()) return;
-    const z = zipBauen([...kiDateien(wahlMitId, stuecke).map((d) => ({ name: `${ORDNER.ki}/${d.name}`, daten: d.text })), ...(await Promise.all(paket!.bilder.map(async (f) => ({ name: `${ORDNER.ki}/${f.name}`, daten: new Uint8Array(await f.arrayBuffer()) }))))]);
+    const z = zipBauen([...kiDateien(paket!.wahl, stuecke).map((d) => ({ name: `${ORDNER.ki}/${d.name}`, daten: d.text })), ...(await Promise.all(paket!.bilder.map(async (f) => ({ name: `${ORDNER.ki}/${f.name}`, daten: new Uint8Array(await f.arrayBuffer()) }))))]);
     await herunterladen(`PseudoDoc ${name}.zip`, new Blob([z as BlobPart], { type: "application/zip" }));
+    await hinausMerken(paket!);
   }
   const teilDateien = () => paket ? [new File([paket.text], "PseudoDoc fuer die KI.md", { type: "text/markdown" }), ...paket.bilder] : [];
-  async function teilenKlick() { if (gesperrt()) return; if (!(await teilen(paket!.text, teilDateien()))) setMeldung({ art: "halt", text: "Teilen ging hier nicht – „Kopieren“ oder „Als Datei“ nehmen." }); else await merken(); }
+  async function teilenKlick() { if (gesperrt()) return; if (!(await teilen(paket!.text, teilDateien()))) setMeldung({ art: "halt", text: "Teilen ging hier nicht – „Kopieren“ oder „Als Datei“ nehmen." }); else await hinausMerken(paket!); }
 
   const anzeige = ansehen ? stuecke.find((s) => s.kennung === ansehen) : null;
   const deck = abdecken ? stuecke.find((s) => s.kennung === abdecken) : null;
@@ -341,6 +353,7 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
         {STILE.map((s) => { const an = wahl.stile.includes(s.id); return <button key={s.id} type="button" className={`chip leicht ${an ? "an" : ""}`} aria-pressed={an} onClick={() => setWahl({ ...wahl, stile: an ? wahl.stile.filter((x) => x !== s.id) : [...wahl.stile, s.id] })} data-stil={s.id}>{s.name}</button>; })}
       </div>
       <input className="pd-frei" value={wahl.frei} onChange={(e) => setWahl({ ...wahl, frei: e.target.value })} placeholder="Was soll die KI tun? (frei, z. B. „Bitte um Ratenzahlung in drei Raten“)" data-frei/>
+      {frei.frei && frei.frei.text !== wahl.frei.trim() && <p className="leise pd-frei-fassung" data-frei-fassung>So geht es hinaus: {markiert(frei.frei.text, frei.map)}</p>}
       {bilderRaus.length > 0 && <label className="umschalter pd-bilder"><input type="checkbox" checked={mitBildern} onChange={(e) => setMitBildern(e.target.checked)} data-mit-bildern/> <BildSymbol size={16}/> {bilderRaus.length === 1 ? "Abgedecktes Bild mitgeben" : `${bilderRaus.length} abgedeckte Bilder mitgeben (als ein Bild)`}</label>}
       <div className="pd-ziele">
         {ZIELE.map((z) => <button key={z.id} type="button" className={`pd-ziel pd-ziel-${z.id}`} onClick={() => void zurKi(z)} disabled={!raus.length} data-ki={z.id}>
@@ -431,7 +444,7 @@ function ZurueckSeite({ start }: { start: string }) {
     if (erkannt && erkannt !== id && liste?.some((x) => x.id === erkannt)) { setId(erkannt); g = await speicher.laden(erkannt); setMeldung({ text: "Auftrag an der Kennung in der Antwort erkannt." }); }
     if (!g) { setMeldung({ text: "Bitte zuerst den Auftrag wählen.", art: "halt" }); return; }
     const texte = antworten.filter((a) => a.text != null).map((a) => ({ name: a.name, text: a.text! }));
-    const gesendet = g.auftrag.stuecke.map((s) => s.fassung || "").join("\n");
+    const gesendet = [...g.auftrag.stuecke.map((s) => s.fassung || ""), g.auftrag.wahl.frei ? g.auftrag.wahl.frei.text : ""].join("\n");
     const neu: Ergebnis[] = await Promise.all(antwortenZurueck(p, texte, g.map).map(async (z, k) => ({ ...z, art: "text" as const, antwort: texte[k].text, bericht: await rueckBericht(texte[k].text, z.text, g!.map, gesendet) })));
     for (const a of antworten.filter((x) => x.bild)) {
       const k = a.name.match(/D\d{2,}/)?.[0];

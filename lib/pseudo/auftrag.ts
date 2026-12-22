@@ -100,10 +100,60 @@ export const ZIELE = [
 ] as const;
 export type ZielId = (typeof ZIELE)[number]["id"];
 
-export type AuftragWahl = { ziel: ZielId; stile: StilId[]; frei: string; brief?: string; auftragId?: string };
+/** Freier Text, der durch die Maske gegangen ist. Entsteht nur in `freiVerdecken`; eine Zeichenkette, eine Kopie oder ein
+ *  selbst gebautes Objekt nimmt `auftragText` nicht an (Prüfung zur Laufzeit, nicht nur am Typ). */
+export type VerdeckterText = { readonly text: string };
+const VERDECKT = new WeakSet<object>();
 
-/** AUFTRAG.md – was die KI tun soll. Enthält keine Klarnamen (nur Kennungen D01 … und Platzhalter). */
+export type FreiErgebnis = { frei: VerdeckterText | null; map: Record<string, string>; unsicher: string[]; leck: string | null };
+
+/** Nummern im freien Text, großzügiger als in Unterlagen: IBAN auch mit Tippfehler oder klein geschrieben, Telefon auch mit Klammern. */
+function freiFunde(text: string): string[] {
+  const iban = text.match(/(?<![\p{L}\p{N}])[a-z]{2}\d{2}(?:[ -]?\d{2,4}){3,8}(?!\d)/giu) || [];
+  const telefon = (text.match(/(?<![\d.,])(?:\+|\(0|0)[\d ()/-]{5,}\d(?![\d]|[.,]\d)/g) || []).filter((v) => v.replace(/\D/g, "").length >= 7);
+  return [...iban, ...telefon, ...zusatzFunde(text)];
+}
+
+/** Den freien „Eigenen Auftrag“ mit derselben Maske und Zuordnung verdecken wie die Dateien. `map` ist die Zuordnung aus
+ *  `auftragMaskieren`; die zurückgegebene `map` enthält zusätzlich die neuen Platzhalter und muss für den Rückweg gespeichert
+ *  werden. Bei `leck` ist `frei` null – dann nicht hinausgeben. Namen aus den Dateien werden auch einzeln (Vor- oder Nachname) verdeckt. */
+export function freiVerdecken(p: Pseudonymisierer, frei: string, korr: Korrektur, map: Record<string, string> = {}): FreiErgebnis {
+  // Bekannte Platzhalter beiseitelegen, übrige Klammern ⟦ ⟧ auflösen: eine eingetippte Marke oder mehrere Platzhalter dürfen
+  // nicht dazu führen, dass die Maske den Text für schon pseudonymisiert hält und unverändert lässt.
+  const gemerkt: string[] = [];
+  const text = sauber(frei).replace(/[\uE000-\uF8FF]/g, "")
+    .replace(TOKEN, (t) => (t in map && gemerkt.length < 6000 ? String.fromCharCode(0xe000 + gemerkt.push(t) - 1) : t))
+    .replace(/⟦/g, "[").replace(/⟧/g, "]").trim();
+  if (!text) return { frei: null, map, unsicher: [], leck: null };
+  const bleibt = new Set(korr.bleibt.map((w) => w.toLowerCase()));
+  const bekannt = Object.fromEntries(Object.entries(map).filter(([, wert]) => !bleibt.has(wert.toLowerCase())));
+  const teile = Object.entries(bekannt).filter(([tok]) => /^⟦(?:NAME|PERSON)-/.test(tok))
+    .flatMap(([, wert]) => wert.split(/\s+/)).filter((w) => /^\p{Lu}\p{L}{2,}/u.test(w) && text.includes(w));
+  // „Ole Brink darf bleiben“ gilt auch dann, wenn „Hausverwaltung Brink“ verdeckt ist.
+  const bleibtWoerter = new Set([...bleibt].flatMap((w) => w.split(/\s+/)));
+  const namen = [...Object.values(bekannt), ...teile].filter((w) => !w.toLowerCase().split(/\s+/).some((x) => bleibtWoerter.has(x)));
+  const r = maskieren(p, text, { personen: [...new Set([...korr.verdecken, ...freiFunde(text), ...namen])], stellen: [], nieVerdecken: korr.bleibt }, bekannt);
+  const ganz = { ...map, ...r.map };
+  if (r.leck || r.schonPseudonymisiert) return { frei: null, map: ganz, unsicher: r.unsicher, leck: r.leck || "nicht verdeckt" };
+  const fertig = Object.freeze({ text: ohneMarke(r.text).replace(/[\uE000-\uF8FF]/g, (c) => gemerkt[c.charCodeAt(0) - 0xe000] || "") });
+  VERDECKT.add(fertig);
+  return { frei: fertig, map: ganz, unsicher: r.unsicher, leck: null };
+}
+
+/** `frei`: nur das Ergebnis von `freiVerdecken` (oder leer). */
+export type AuftragWahl = { ziel: ZielId; stile: StilId[]; frei: VerdeckterText | null | ""; brief?: string; auftragId?: string };
+
+/** Abbruch statt Klartext: unverdeckter freier Text kommt nie in den Auftrag. Die Meldung nennt den Text nicht. */
+function freiText(frei: unknown): string {
+  if (frei === null || frei === undefined || (typeof frei === "string" && !frei.trim())) return "";
+  if (typeof frei === "object" && VERDECKT.has(frei)) return (frei as VerdeckterText).text;
+  throw new Error("Eigener Auftrag ist nicht verdeckt – erst freiVerdecken() aufrufen.");
+}
+
+/** AUFTRAG.md – was die KI tun soll. Enthält keine Klarnamen (nur Kennungen D01 … und Platzhalter). Bricht ab, wenn der
+ *  freie Text nicht durch `freiVerdecken` gegangen ist. */
 export function auftragText(w: AuftragWahl, stuecke: Stueck[]): string {
+  const frei = freiText(w.frei);
   const ziel = ZIELE.find((z) => z.id === w.ziel) || ZIELE[0];
   const stil = STILE.filter((s) => w.stile.includes(s.id)).map((s) => s.satz);
   const liste = stuecke.filter((s) => !s.weglassen).map((s) => `- ${s.kennung}${s.kennung === w.brief ? " (Brief)" : ""}: ${artName(s.art)}${s.bild ? " · Bild mit schwarz abgedeckten Stellen" : ""}`);
@@ -113,7 +163,7 @@ export function auftragText(w: AuftragWahl, stuecke: Stueck[]): string {
     "# Auftrag",
     "",
     ziel.satz || "(siehe eigener Auftrag)",
-    w.frei.trim() ? `\n${w.frei.trim()}` : "",
+    frei ? `\n${frei}` : "",
     stil.length ? `\nSchreibstil: ${stil.join("; ")}.` : "",
     "",
     "## Dateien",

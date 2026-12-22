@@ -36,6 +36,9 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
 - **Hinaus geht nur:** pseudonymisierter Text ohne unsichtbare Zeichen (`sauber`), neu gezeichnete PNG ohne Metadaten (Probe liest die
   PNG-Abschnitte), Dateien heißen D01 … (keine echten Namen). Leck → Sperre.
 - **Gespeichert** wird Klartext nur verschlüsselt (Zuordnung, Dateinamen, Korrekturen); die Probe liest die IndexedDB-Bytes.
+- **Eigener Auftrag (freier Text) nur verdeckt (22.12.2026):** `auftragText` nimmt `frei` nur als Ergebnis von `freiVerdecken` (gleiche
+  Maske und Zuordnung), sonst Abbruch. Die zurückgegebene `map` muss gespeichert werden, sonst fehlt der Rückweg. Gespeichert wird nur die
+  verdeckte Fassung. Proben: Kern 105, Oberfläche 71.
 - Pseudonymisiert ist nicht anonym – das steht hinter dem „?“ und im Datenschutz.
 
 ## Pro (Android, Windows)
