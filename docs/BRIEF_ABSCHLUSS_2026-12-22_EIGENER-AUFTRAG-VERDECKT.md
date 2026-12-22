@@ -21,7 +21,7 @@ im Speicher werden beim Öffnen von „Zurück“ entfernt.
 
 ## Grenzen
 Ein einzelner Name ohne Anrede, der in keiner Datei vorkommt, wird nicht erkannt. Dafür gibt es die Anzeige und „Immer verdecken“.
-Veröffentlichte Pro-Fassungen 0.2.0 (Android, Windows) enthalten die Behebung nicht; eine Ausgabe braucht Klaus' Wort. Am Gerät ungeprüft.
+Pro 0.2.0 enthält die Behebung nicht, 0.2.1 (Android, Windows, veröffentlicht 22.12.2026) enthält sie. Am Gerät ungeprüft.
 
 ## Nachweis
 Kern 105, Oberfläche 71, native 68, Windows-Engine 64. Gegenprobe: gegen den Stand von `main` wird die Kernprobe beim ersten neuen Punkt
@@ -30,5 +30,6 @@ rot und die Oberflächenprobe an sechs Punkten. Stunden: nicht erfasst (eine kur
 ## Startauftrag
 ```
 PseudoDoc: CLAUDE.md und docs/BRIEF_ABSCHLUSS_2026-12-22_EIGENER-AUFTRAG-VERDECKT.md lesen. Offen: Pin von lib/pseudo/auftrag.ts in
-Datei-Organizer, Familienakte und Privatakte nachziehen (Aufrufer nach „Beim Nachziehen des Pins“), danach mit Klaus Ausgabe 0.2.1 klären.
+Datei-Organizer, Familienakte und Privatakte nachziehen (Aufrufer nach „Beim Nachziehen des Pins“), danach
+„darf bleiben“ beheben (docs/PLAN.md, nächste Schritte 5).
 ```

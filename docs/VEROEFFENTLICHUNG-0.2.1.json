@@ -1,30 +1,29 @@
 {
   "app": "PseudoDoc Pro",
   "fassung": "0.2.1",
-  "stand": "VORLAGE – vorbereitet 22.12.2026, NICHT veröffentlicht. Leere Felder (null) nach den Läufen ausfüllen, dann diese Zeile löschen.",
-  "datum": null,
-  "freigabe": null,
+  "datum": "2026-12-22",
+  "freigabe": "Klaus 22.12.2026 (übermittelt von HS5) auf die Frage „Soll ich PseudoDoc 0.2.1 als APK und für Windows veröffentlichen?“: „Ja, wenn Pseudodoc fertig ist, kannst du es veröffentlichen. Also als APK, als zusätzliche. Hatten wir ja auch.“",
   "inhalt": "Eigener Auftrag (freier Text) geht nur verdeckt an die KI und wird nur verdeckt gespeichert; Zeile „So geht es hinaus“; Maske aus der Familienakte nachgezogen.",
   "android": {
     "datei": "PseudoDoc-Pro-0.2.1.apk",
     "versionCode": 21,
-    "bytes": null,
-    "sha256": null,
+    "bytes": 12224068,
+    "sha256": "24f52267a8914632c47cd4bceb2bc40a575be0f37088c7a0c8e4a3406f287864",
     "zertifikat_sha256": "53bea630e03851d72b0757730297a757af317e88cb9343e181a370cf50ad52b9",
-    "commit": null,
-    "lauf": null,
+    "commit": "3d6f54c3d2c1faf2aa6952b837ee85ff46ed4d87",
+    "lauf": 51084022309,
     "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.1",
-    "geprueft": null
+    "geprueft": "Emulator: Erstinstallation, Beispiel, Überinstallieren mit Datenerhalt (verify-signed-install.py); öffentlicher Download in der Sitzung nachgerechnet, gleich .sha256 und .json"
   },
   "windows": {
     "datei": "PseudoDoc-Pro-Windows-0.2.1-x64-setup.exe",
-    "bytes": null,
-    "sha256": null,
-    "commit": null,
-    "lauf": null,
+    "bytes": 24875662,
+    "sha256": "48379131bbc90992856cbb45303233c90e8ca107e89fef10f79001970d8c5970",
+    "commit": "3d6f54c3d2c1faf2aa6952b837ee85ff46ed4d87",
+    "lauf": 51085472397,
     "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.1",
     "server": "https://family-projekt.de/updates/pseudodoc/PseudoDoc-Pro-Windows-0.2.1-x64-setup.exe",
-    "geprueft": null
+    "geprueft": "Download vom GitHub-Release in der Sitzung nachgerechnet, gleich dem Digest von GitHub; Update-Server nur im Lauf geprüft, von der Sitzung aus nicht erreichbar"
   },
   "basic": "https://lausiklauskn-png.github.io/PseudoDoc/",
   "nicht_am_geraet": "Kein echtes Android-Gerät, kein Windows-PC geprüft",
