@@ -2,8 +2,8 @@
   "app": "PseudoDoc Pro",
   "fassung": "0.2.1",
   "stand": "VORLAGE – vorbereitet 22.12.2026, NICHT veröffentlicht. Leere Felder (null) nach den Läufen ausfüllen, dann diese Zeile löschen.",
-  "datum": null,
-  "freigabe": null,
+  "datum": "2026-12-22",
+  "freigabe": "Klaus 22.12.2026 (übermittelt von HS5) auf die Frage „Soll ich PseudoDoc 0.2.1 als APK und für Windows veröffentlichen?“: „Ja, wenn Pseudodoc fertig ist, kannst du es veröffentlichen. Also als APK, als zusätzliche. Hatten wir ja auch.“",
   "inhalt": "Eigener Auftrag (freier Text) geht nur verdeckt an die KI und wird nur verdeckt gespeichert; Zeile „So geht es hinaus“; Maske aus der Familienakte nachgezogen.",
   "android": {
     "datei": "PseudoDoc-Pro-0.2.1.apk",
