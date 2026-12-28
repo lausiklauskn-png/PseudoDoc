@@ -30,6 +30,10 @@ const QUELLEN = {
   familienakte: { pfad: process.env.FAMILIENAKTE || "../Meine-Familienakte", dateien: {
     "lib/maske.ts": "lib/maske/maske.ts", "lib/ki-auftrag.ts": "lib/maske/ki-auftrag.ts", "lib/namensmuster.ts": "lib/maske/namensmuster.ts",
     "public/native/25_pseudonym.js": "src/public/vendor/maske/25_pseudonym.js" } },
+  // Nur `listeMitTrenner` (Namen in Listen mit einer Personenspalte) aus einem neueren Stand. Die ganze Maske bleibt beim Stand oben: die neuere lässt
+  // Namen in Firmen („Bäckerei Quendelin“) absichtlich lesbar, PseudoDoc verdeckt sie.
+  "familienakte-liste": { pfad: process.env.FAMILIENAKTE_LISTE || "../Meine-Familienakte", dateien: {
+    "lib/maske.ts": "lib/maske-liste/maske.ts", "lib/ki-auftrag.ts": "lib/maske-liste/ki-auftrag.ts", "lib/namensmuster.ts": "lib/maske-liste/namensmuster.ts" } },
   "datei-organizer": { pfad: process.env.DATEI_ORGANIZER || "../Datei-Organizer", dateien: {
     "lib/typen.ts": "lib/bausteine/typen.ts", "lib/dateiart.ts": "lib/bausteine/dateiart.ts", "lib/eml.ts": "lib/bausteine/eml.ts",
     "lib/zip.ts": "lib/bausteine/zip.ts", "lib/gehalt.ts": "lib/bausteine/gehalt.ts", "lib/pdf-text.ts": "lib/bausteine/pdf-text.ts" } },
@@ -44,7 +48,7 @@ for (const [name, q] of Object.entries(QUELLEN)) {
   let commit = "?"; try { commit = execFileSync("git", ["-C", basis, "rev-parse", "--short", "HEAD"]).toString().trim(); } catch {}
   const dateien = {};
   for (const [von, nach] of Object.entries(q.dateien)) { const z = join(WURZEL, nach); mkdirSync(dirname(z), { recursive: true }); copyFileSync(join(basis, von), z); dateien[nach] = sha(z); }
-  aus.quellen[name] = { repo: `lausiklauskn-png/${name === "familienakte" ? "Meine-Familienakte" : "Datei-Organizer"}`, commit, dateien };
+  aus.quellen[name] = { repo: `lausiklauskn-png/${name.startsWith("familienakte") ? "Meine-Familienakte" : "Datei-Organizer"}`, commit, dateien };
   console.log(`${name} @ ${commit}: ${Object.keys(dateien).length} Dateien`);
 }
 writeFileSync(PIN, JSON.stringify(aus, null, 1) + "\n");
