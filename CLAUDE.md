@@ -43,8 +43,8 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
   („Nachname, Vorname – Klasse“) werden verdeckt. Dafür liegt `listeMitTrenner` aus einem neueren Stand der Familienakte unter `lib/maske-liste/`
   (eigener Pin `familienakte-liste`). **Die ganze neuere Maske nicht übernehmen**, ohne das zu klären: sie lässt Namen in Firmen („Bäckerei
   Quendelin“) absichtlich lesbar, hier sind sie verdeckt. „Ole Brink darf bleiben“ steht wieder ganz da, auch wenn „Brink“ allein verdeckt ist
-  (`bleibtGanz`). ⚠ „Nachname, Vorname“ in der Überschrift und Kommas oder zwei Leerzeichen zwischen den Spalten: bleibt lesbar (an die Quelle
-  gemeldet). Proben: Kern 115, Oberfläche 71. Nicht am Gerät.
+  (`bleibtGanz`). ⚠ Lesbar bleiben kann der Vorname bei der Überschrift „Vorname Nachname“ vor mehreren Leerzeichen und der Name bei Kommas
+  neben Beträgen mit Komma (an die Quelle gemeldet). Proben: Kern 115, Oberfläche 71. Nicht am Gerät.
 - Pseudonymisiert ist nicht anonym – das steht hinter dem „?“ und im Datenschutz.
 
 ## Pro (Android, Windows)

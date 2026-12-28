@@ -1555,40 +1555,71 @@ export function tabelleOhneTrenner(text: string): Array<{ art: string; wert: str
 }
 // ── 2.28.147 (Fund Workflow PDF Pro): Liste mit Überschrift und Trennzeichen („Name – Klasse⏎Mara Testfeld – 3a“, auch „ - “, „ / “, „|“, „;“, „:“, Tabulator und Leerzeilen dazwischen).
 //    `tabellenWerte` verlangt zwei Personenspalten; ein Name ohne bekannten Vornamen neben „Klasse“, „Alter“, „Gruppe“ oder „Betrag“ blieb darum lesbar. Schalter `__strichListeAlt` = alter Stand. ──
-const S_TRENNER = [/\t+/, /[ \t]*\|[ \t]*/, /[ \t]*;[ \t]*/, /[ \t]+[·•∙–—/-][ \t]+/, /[ \t]*:[ \t]+/, /[ \t]{2,}/, /[ \t]*,[ \t]*/];
+const S_TRENNER = [/\t+/, /[ \t]*\|[ \t]*/, /[ \t]*;[ \t]*/, /[ \t]+(?:[·•∙–—/=→-]|--?>|--)[ \t]+/, /[ \t]*(?:\.{3,}|…+|_{3,})[ \t]*/, /[ \t]*:[ \t]+/, /[ \t]{2,}/, /[ \t]*,[ \t]*/, /[/–-]/];
 /** Spalten, die nur bei Personen stehen: dann ist auch ein einzelnes Wort darunter ein Name. */
-const S_PERSOENLICH = /^(?:alter|klasse|gruppe|kurs|station|zimmer|bett|beruf|funktion|rolle|unterschrift|abteilung|(?:kranken)?kasse|telefon.*|tel\.?|handy.*|mobil.*|geb.*|wohnort|anschrift|adresse|e-?mail(?:-?adresse)?)$/i;
-const S_NAME = new RegExp(`^(?:name(?:n)?(?:[ ](?:des|der)[ ]\\p{L}+)?|(?:nach|familien|vor|ruf)name|(?:vor-?[ ]?(?:und|u\\.|\\/|&)[ ]?(?:nach|zu)name)|(?:nach|familien)?name[ ]?(?:,|\\/|und)[ ]?vorname|vorname[ ]?(?:,|\\/|und)[ ]?(?:nach|familien)?name|kind(?:er)?|schüler${IN}|teilnehmende[rn]?)$`, "iu");
+const S_PERSOENLICH = /^(?:alter|klasse|class|age|gruppe|kurs|station|zimmer|bett|beruf|funktion|rolle|unterschrift|abteilung|(?:kranken)?kasse|telefon.*|phone|tel\.?|handy.*|mobil.*|geb.*|wohnort|anschrift|adresse|e-?mail(?:-?adresse)?|note|allergien?|anwesend|mannschaft|schule)$/i;
+const S_ROLLE = `(?:Kind(?:er)?|Schüler${IN}|Teilnehmende[rn]?|Teilnehmer${IN}|Mitglied(?:er)?|Spieler${IN}|(?:Übungs)?Leiter${IN}|Trainer${IN}|Betreuer${IN}|Lehrer${IN}|Erzieher${IN}|Fahrer${IN}|Bewohner${IN}|Bewerber${IN}|Mitarbeiter${IN}|Patient(?:in|en|innen)?|Gast|Gäste|Anwesende[rn]?|Helfer${IN}|Ansprechpartner${IN}|Ansprechperson(?:en)?|Bezugsperson(?:en)?|Eltern(?:teil)?|Mutter|Vater|Person(?:en)?)`;
+const S_NAME = new RegExp(`^(?:namen?(?:[ ](?:des|der|vom)[ ]\\p{L}+)?|(?:nach|familien|vor|ruf|zu)name|(?:vor-?[ ]?(?:und|u\\.|\\/|&)[ ]?(?:nach|zu)name)|(?:nach|familien)?name[ ]?(?:,|\\/|und)[ ]?vorname|vorname[ ]?(?:,|\\/|und)[ ]?(?:nach|familien)?name|(?:first|last|full|family|given)[ ]?name|surname|${S_ROLLE})$`, "iu");
+const S_DING = /^(?:beschreibung|bezeichnung|wirkstoff|dosis|dosierung|hersteller|modell|version|datei|zinssatz|öffnungszeiten|fahrzeug|material|inhalt|stückzahl|laufzeit|tarif)$/i;
+/** Eine Überschrift ohne Spalten: „Klassenliste 3a“, „Anwesenheitsliste“, „Teilnehmer:“ – die Zeilen darunter nennen Personen. */
+const S_TITEL = new RegExp(`^[ \\t]*(?:\\p{L}*(?:klassen|schüler|teilnehmer|anwesenheits|mitglieder|gäste|namens|telefon|geburtstags|anmelde|besetzungs|spieler|helfer|kinder)-?liste(?![\\p{L}]).{0,40}|(?:unsere |alle |die )?${S_ROLLE}[ \\t]*:)[ \\t]*$`, "iu");
+/** Fließtext statt Liste: ein Satzende oder mehrere klein geschriebene Wörter. */
+const S_SATZ = /[.!?]["“]?[ \t]*$|(?:(?<![\p{L}\d])\p{Ll}{2,}(?!\p{L})[^\p{L}]+){3}/u;
 export function listeMitTrenner(text: string): string[] {
   if (M14_AUS() || LECK_TEILE_AUS() || (globalThis as { __strichListeAlt?: boolean }).__strichListeAlt) return [];
-  const aus = new Set<string>(), zeilen = text.split("\n"), wort = /^\p{Lu}[\p{L}\p{M}.'’-]*$/u;
+  const aus = new Set<string>(), zeilen = text.split("\n"), wort = /^\p{Lu}[\p{L}\p{M}.'’-]*$/u, ZUSATZ = /[ \t]+(?:jun|sen|jr|sr)\.?$/i;
   const zellen = (z: string, t: RegExp) => { const c = z.trim().replace(/^\|[ \t]*|[ \t]*\|$/g, "").split(t).map((x) => x.replace(/^["'„*_]+|["'“”*_]+$/g, "").trim()); while (c.length > 1 && !c[c.length - 1]) c.pop(); return c; };
   const istName = (k: string) => S_NAME.test(k) || T_PERSON.test(k) || SPALTE.find(([re]) => re.test(k))?.[1] === "NAME";
   const kein = (x: string) => { const y = x.replace(/[.,]$/, ""); return sachwort(y) || FELD_KEIN_NAME.test(y) || HAUPTWORT_ENDE.test(y) || KZ_NICHT.has(y); };
+  const gewoehnlich = (x: string) => alltagsFest(x) || alsHauptwort(text, x);
+  /** Personen in einer Zelle: „1. Zoraya Quendelin“, „Frau Quendelin (Mutter)“, „Zoraya Quendelin und Tjorven Ahlquist“. `null` = hier steht kein Name. */
+  const personen = (wert: string): string[][] | null => {
+    const rein = wert.replace(/^(?:(?:[-*•▪☐☑✓]|\d{1,3}[.)])[ \t]*)+/u, "").replace(/[ \t]*\([^()]{0,40}\)$/u, "").trim(); if (!rein || /[⟦\d]/.test(rein)) return null;
+    const alle: string[][] = [];
+    for (const s of rein.split(/[ \t]+(?:und|u\.|&|\+|and)[ \t]+/u)) {
+      const kurz = s.replace(/^(?:Herrn?|Frau|Mrs?\.?|Ms\.?)[ \t]+/u, "").replace(ZUSATZ, "").trim(), gross = kurz.split(/,?[ \t]+/).filter((x) => x && !N_PARTIKEL.test(x));
+      if (!gross.length || gross.length > 6 || gross.some((x) => !wort.test(x)) || FIRMA_IN_ZEILE.test(kurz) || istFeldwort(kurz) || istName(kurz) || gross.some(kein)) return null;
+      alle.push([kurz, ...gross]);
+    }
+    return alle;
+  };
+  const merken = ([ganz, ...teile]: string[]) => { aus.add(ganz); if (/,/.test(ganz)) for (const x of teile) if (x.length > 1) aus.add(x); };
   for (let i = 0; i + 1 < zeilen.length; i++) {
     if (zeilen[i].length > 200) continue;
+    if (S_TITEL.test(zeilen[i])) { // Liste ohne Spaltenüberschrift: Zeilen mit Vor- und Nachname, dahinter höchstens kurze Angaben
+      for (let j = i + 1, leer = 0, fremd = 0; j < zeilen.length && fremd < 2; j++) {
+        const z = zeilen[j]; if (!z.trim()) { if (++leer > 2) break; continue; } if (z.length > 200 || S_SATZ.test(z.replace(/^[ \t]*\d{1,3}[.)]/, "").replace(ZUSATZ, ""))) break; leer = 0;
+        const l = personen(z.trim().split(/\t+|[ \t]*[|;][ \t]*|[ \t]+[·•∙–—/=→-][ \t]+|[ \t]{2,}|:[ \t]+|,[ \t]*(?=[\d\p{Ll}])/u)[0]); if (!l || l.some((x) => x.length < 3 || (gewoehnlich(x[1]) && gewoehnlich(x[2])))) { fremd++; continue; }
+        fremd = 0; l.forEach(merken);
+      }
+    }
     for (const t of S_TRENNER) {
-      if (t.source.includes(",") && /nachname[ ]?,[ ]?vorname/i.test(zeilen[i])) continue; // das Komma gehört zur Beschriftung
-      const kopf = zellen(zeilen[i], t).map((x) => x.replace(/[ ]?:$/, "")); if (kopf.length < 2 || kopf.length > 12 || kopf.some((x) => /\d/.test(x) || x.length > 40)) continue;
+      const eng = t === S_TRENNER[8], kopf = zellen(zeilen[i], t).map((x) => x.replace(/[ ]*\([^()]{0,40}\)$/, "").replace(/[ ]?:$/, "")); if (kopf.length < 2 || kopf.length > 12 || kopf.some((x) => /\d/.test(x) || x.length > 40)) continue;
       const namen = kopf.map(istName), andere = kopf.filter((_, k) => !namen[k]); if (!namen.some(Boolean)) continue;
-      if (andere.some((x) => T_WARE.test(x)) || (andere.length > 0 && !andere.some((x) => T_ZAHL.test(x) || T_TEXT.test(x) || S_PERSOENLICH.test(x) || SPALTE.some(([re]) => re.test(x))))) continue; // „Name – Preis“ ist eine Warenliste
-      const einzeln = andere.some((x) => S_PERSOENLICH.test(x)) || !kopf.some((x) => /^namen?$/i.test(x));
-      const dinge = !einzeln && andere.some((x) => /^(?:zählerstand|verbrauch|kosten|preis|fällig|kategorie|typ|art)$/i.test(x)), offen: string[] = []; // „Name – Verbrauch: Strom, Wasser“
+      if (andere.some((x) => T_WARE.test(x) || S_DING.test(x))) continue; // „Name – Preis“ ist eine Warenliste, „Name | Wirkstoff“ keine von Personen
+      const bekannt = !andere.length || andere.some((x) => T_ZAHL.test(x) || T_TEXT.test(x) || S_PERSOENLICH.test(x) || SPALTE.some(([re]) => re.test(x)));
+      if (!bekannt && (S_SATZ.test(zeilen[i]) || t === S_TRENNER[5] || andere.some((x) => x.split(/[ \t]+/).length > 4))) continue; if (eng && (!bekannt || !andere.length)) continue;
+      const einzeln = andere.some((x) => S_PERSOENLICH.test(x)) || (bekannt && !kopf.some((x) => /^namen?$/i.test(x)));
+      const dinge = !einzeln && andere.some((x) => /^(?:zählerstand|verbrauch|kosten|preis|fällig|kategorie|typ|art)$/i.test(x)), offen: string[][] = []; // „Name – Verbrauch: Strom, Wasser“
       let treffer = 0, j = i + 1;
-      for (let leer = 0; j < zeilen.length; j++) {
+      for (let leer = 0, fremd = 0; j < zeilen.length; j++) {
         const z = zeilen[j]; if (z === zeilen[i]) break; /* dieselbe Überschrift noch einmal: ab dort liest der nächste Durchgang */ if (!treffer && j - i > 500) break; /* 500 Zeilen ohne einen Namen: keine Personenliste */
-        if (!z.trim()) { if (++leer > 2) break; continue; } if (/^[\s|:+=–—-]+$/.test(z)) continue; if (z.length > 400) break;
-        const w = zellen(z, t); if (w.length < 2 || w.length > kopf.length + 1) break; leer = 0;
+        if (!z.trim()) { if (++leer > 2) break; continue; } if (/^[\s|:+=–—-]+$/.test(z)) continue; if (z.length > 400) break; leer = 0;
+        let w = zellen(z, t); if (eng && w.length > kopf.length) w = [z.trim().split(t).slice(0, w.length - kopf.length + 1).join("-"), ...w.slice(w.length - kopf.length + 1)]; // „Zoraya Quendelin-Ahlquist-3a“
+        if (w.length > kopf.length + 1 || (w.length < 2 && (!namen[0] || S_SATZ.test(z.replace(/^[ \t]*\d{1,3}[.)]/, "").replace(ZUSATZ, ""))))) { if (++fremd > 1 || S_SATZ.test(z)) break; continue; } // eine Zwischenüberschrift oder eine Zeile ohne Trenner beendet die Liste nicht
+        fremd = 0;
         w.forEach((wert, k) => {
-          if (!namen[k] || /[⟦\d]/.test(wert)) return;
-          const rein = wert.replace(/^(?:[-*•][ \t]+|(?:Herrn?|Frau)[ \t]+)/u, "").replace(/[ \t]*\([^()]{0,40}\)$/u, ""), teile = rein.split(/,?[ \t]+/).filter(Boolean), gross = teile.filter((x) => !N_PARTIKEL.test(x));
-          if (!gross.length || gross.length > 6 || gross.some((x) => !wort.test(x)) || FIRMA_IN_ZEILE.test(rein) || istFeldwort(rein) || gross.some(kein) || (gross.length < 2 && (rein.length < 3 || dinge))) return;
-          // nur ein Nachname unter „Name – Beitrag“: verdeckt; ein gewöhnliches Wort („Sommer“) dann, wenn die Liste sonst Namen nennt
-          if (gross.length < 2 && !einzeln && (alltagsFest(rein) || alsHauptwort(text, rein))) { offen.push(rein); return; }
-          treffer++; aus.add(rein); if (/,/.test(rein)) for (const x of gross) if (x.length > 1) aus.add(x);
+          const l = namen[k] ? personen(wert) : null; if (!l) return;
+          for (const x of l) {
+            if (x.length < 3) { // ein Wort allein
+              if (x[0].length < 3 || dinge || (!bekannt && gewoehnlich(x[0])) || (w.length < 2 && !einzeln)) continue;
+              if (!einzeln && gewoehnlich(x[0])) { offen.push(x); continue; } // „Sommer“: dann, wenn die Liste sonst Namen nennt
+            } else if ((!bekannt || w.length < 2 || dinge) && x.slice(1).every(gewoehnlich)) continue;
+            treffer++; merken(x);
+          }
         });
       }
-      if (treffer >= offen.length) for (const x of offen) aus.add(x);
+      if (treffer >= offen.length) offen.forEach(merken);
       if (treffer) { i = Math.max(i, j - 2); break; } // die gelesenen Zeilen nicht noch einmal als Überschrift ansehen
     }
   }
