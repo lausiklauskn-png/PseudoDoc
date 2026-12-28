@@ -39,6 +39,12 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
 - **Eigener Auftrag (freier Text) nur verdeckt (22.12.2026):** `auftragText` nimmt `frei` nur als Ergebnis von `freiVerdecken` (gleiche
   Maske und Zuordnung), sonst Abbruch. Die zurückgegebene `map` muss gespeichert werden, sonst fehlt der Rückweg. Gespeichert wird nur die
   verdeckte Fassung. Proben: Kern 105, Oberfläche 71.
+- **0.2.2 in Arbeit (28.12.2026, Entwurf, ausgegeben wird durch die Hauptsitzung Workflow PDF Pro):** Namen in Listen mit einer Personenspalte
+  („Nachname, Vorname – Klasse“) werden verdeckt. Dafür liegt `listeMitTrenner` aus einem neueren Stand der Familienakte unter `lib/maske-liste/`
+  (eigener Pin `familienakte-liste`). **Die ganze neuere Maske nicht übernehmen**, ohne das zu klären: sie lässt Namen in Firmen („Bäckerei
+  Quendelin“) absichtlich lesbar, hier sind sie verdeckt. „Ole Brink darf bleiben“ steht wieder ganz da, auch wenn „Brink“ allein verdeckt ist
+  (`bleibtGanz`). ⚠ „Nachname, Vorname“ in der Überschrift und Kommas oder zwei Leerzeichen zwischen den Spalten: bleibt lesbar (an die Quelle
+  gemeldet). Proben: Kern 115, Oberfläche 71. Nicht am Gerät.
 - Pseudonymisiert ist nicht anonym – das steht hinter dem „?“ und im Datenschutz.
 
 ## Pro (Android, Windows)
@@ -85,5 +91,5 @@ gehen in PseudoDoc auf. Startseite mit drei Wegen (`StartSeite` in `src/app.tsx`
 - `data-beispiel` steht auf der Startseite (die nativen Proben klicken es); der Knopf in „Zur KI“ heißt `data-beispiel-hin`.
 - Proben: Kern 80, Oberfläche 64, native 67, Windows-Engine 64. Am Gerät ungeprüft. **APK/Windows 0.2.0 veröffentlicht 26.11.** (Nachweis `docs/VEROEFFENTLICHUNG-0.2.0.json`).
 - Manifest-Kennung (Klaus 26.11.: „gleich angleichen“): `"id": "/PseudoDoc/app/"` statt `"./"` (das rechnet Chrome vom Ursprung aus,
-  dieselbe Kennung wie andere Apps auf github.io). Wer die Web-App schon installiert hatte, installiert sie einmal neu. Vorrat `pseudodoc-v3`.
+  dieselbe Kennung wie andere Apps auf github.io). Wer die Web-App schon installiert hatte, installiert sie einmal neu. Vorrat `pseudodoc-v4`.
   Probe in `test-native.mjs`.

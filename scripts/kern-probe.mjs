@@ -76,6 +76,33 @@ ok("Abgewählte Datei geht nicht hinaus", !weg.some((d) => d.name === "D03.txt")
 const r2 = auftragMaskieren(p, stuecke, { verdecken: ["Stellplatz"], bleibt: ["Hausverwaltung Brink"] });
 ok("Korrektur: „immer verdecken“ greift", !r2.stuecke[1].fassung.includes("Stellplatz"));
 
+{ // „darf bleiben“ und Namensteile (Hinweis aus dem Datei-Organizer 22.12.2026): der erlaubte Name bleibt ganz, alles andere bleibt verdeckt
+  const text = "Ole Brink kommt.\nHerr Brink zahlt.\nMara Brink auch.\nOle Brink-Mooskamp nicht.\nHausverwaltung Brink fragt.", korr = { verdecken: ["Brink"], bleibt: ["Ole Brink"] };
+  const d = auftragMaskieren(p, [{ kennung: "D01", pfad: "a.txt", art: "text", text, fassung: "", funde: 0, unsicher: [], leck: null, schon: false }], korr), e = freiVerdecken(p, text, korr, d.map), nur = freiVerdecken(p, "Ole Brink fragen, Herrn Brink nicht", { verdecken: [], bleibt: ["Ole Brink"] }, { "⟦NAME-1⟧": "Mara Testfeld", "⟦NAME-2⟧": "Brink" });
+  for (const [wo, x] of [["Datei", d.stuecke[0].fassung], ["Eigener Auftrag", e.frei?.text ?? "GESPERRT"]]) {
+    ok(`„darf bleiben“ (${wo}): der erlaubte Name steht ganz da`, x.includes("Ole Brink kommt."), x);
+    ok(`„darf bleiben“ (${wo}): Nachname allein und andere Personen bleiben verdeckt`, x.match(/Brink/g).length === 1 && !/Mooskamp/.test(x), x);
+  }
+  ok("„darf bleiben“: Nachname allein in der Zuordnung", /^Ole Brink fragen, Herrn ⟦/.test(nur.frei.text), nur.frei.text);
+}
+
+{ // Listen mit einer Personenspalte (28.12.2026). Benannte Grenze der Quelle: „Nachname, Vorname“ und danach Komma oder zwei Leerzeichen.
+  const namen = ["Mara Testfeld", "Henrik Osterloh", "Zoraya Quendelin", "Ayşe Demirkök", "Jolande van Bracht"], offen = []; let zahl = 0;
+  const kopf = [["Name", "Klasse", "3a"], ["Schüler", "Klasse", "4b"], ["Kind", "Gruppe", "Igel"], ["Nachname, Vorname", "Klasse", "3a"], ["Name", "Betrag", "12,00"], ["Nachname", "Beitrag", "12,00"]];
+  kopf.forEach(([a, b, wert], k) => { for (const t of [" – ", " - ", " / ", " | ", "\t", " — ", " : ", "; ", " · ", ", ", "  "]) for (const f of ["\n", "\n\n"]) for (const mehr of [1, 3]) {
+    if (a.includes(",") && (t === ", " || t === "  ")) continue;
+    const l = Array.from({ length: mehr }, (_, i) => namen[(i + k) % 5]), z = (x) => (a.includes(",") ? `${x.split(" ").pop()}, ${x.split(" ")[0]}` : a === "Nachname" ? x.split(" ").pop() : x), text = `Liste zum Ausflug\n\n${a}${t}${b}${f}${l.map((x) => z(x) + t + wert).join(f)}\n\nBitte bis Freitag zurück.`;
+    const s = auftragMaskieren(p, [{ kennung: "D01", pfad: "Liste.txt", art: "text", text, fassung: "", funde: 0, unsicher: [], leck: null, schon: false }], { verdecken: [], bleibt: [] }).stuecke[0]; zahl++;
+    if (s.leck || l.flatMap((x) => z(x).split(/,? /)).some((x) => x.length > 3 && s.fassung.includes(x))) offen.push(s.fassung);
+  } });
+  const liste = (text, bleibt = []) => auftragMaskieren(p, [{ kennung: "D01", pfad: "Liste.txt", art: "text", text, fassung: "", funde: 0, unsicher: [], leck: null, schon: false }], { verdecken: [], bleibt }).stuecke[0].fassung;
+  ok("Eigener Auftrag: Namen in einer Liste verdeckt", !/Quendelin|Zoraya/.test(freiVerdecken(p, "Nachname, Vorname – Klasse\nQuendelin, Zoraya – 3a", { verdecken: [], bleibt: [] }).frei.text));
+  ok("„darf bleiben“ gilt auch in Listen", liste("Nachname – Beitrag\nQuendelin – 12,00\nOsterloh – 9,00", ["Quendelin"]).includes("Quendelin – 12,00") && !liste("Nachname – Beitrag\nQuendelin – 12,00\nOsterloh – 9,00", ["Quendelin"]).includes("Osterloh"));
+  ok("keine Personenliste, bleibt lesbar", liste("Name – Verbrauch\nStrom – 1200\nWasser – 45").includes("Strom – 1200") && liste("Artikel | Preis\nSchrauben | 4,50").includes("Schrauben | 4,50"), liste("Name – Verbrauch\nStrom – 1200\nWasser – 45"));
+  ok("Namen in Firmen bleiben verdeckt wie bisher", ["Bäckerei Quendelin", "Rechnung von Hausverwaltung Mooskamp über 20,00 €", "An die Tischlerei Tiedemann\nLindenweg 5\n24103 Kiel"].every((x) => !/Quendelin|Mooskamp|Tiedemann/.test(liste(x))));
+  ok(`${zahl} Listen mit einer Personenspalte: kein Name lesbar, keine gesperrt`, zahl > 200 && !offen.length, `${offen.length}: ${offen[0]}`);
+}
+
 // Rückweg
 const antwort = `⟦PSEUDONYMISIERT v1⟧\nSehr geehrter ${Object.keys(r.map).find((k) => r.map[k] === "Ole Brink")},\nich, ${tokMara}, bitte um Ratenzahlung. ⟦NAME-77⟧`;
 const z = antwortenZurueck(p, [{ name: "antwort.md", text: antwort }], r.map)[0];

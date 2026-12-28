@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-11-28",
+ "erzeugt": "2026-12-28",
  "quellen": {
   "familienakte": {
    "repo": "lausiklauskn-png/Meine-Familienakte",
@@ -9,6 +9,15 @@
     "lib/maske/ki-auftrag.ts": "7f4098aa230402f78b6897bc6b3e5d3851d7053edfe937b4ea5a95376117d4c3",
     "lib/maske/namensmuster.ts": "fb513b6bb087720d13d64687c66932f44771ace8c6c3af54af94394cb8349530",
     "src/public/vendor/maske/25_pseudonym.js": "8c3092babee80b8fce2c6607cc4c8ced4bbef4addf31a5f0f3de6ba5c92c2ad7"
+   }
+  },
+  "familienakte-liste": {
+   "repo": "lausiklauskn-png/Meine-Familienakte",
+   "commit": "a2f7917",
+   "dateien": {
+    "lib/maske-liste/maske.ts": "eaad42bfe0a3aa1b70c72b25a9b681c843ae8446f5faef89c0c011a1a3fe894e",
+    "lib/maske-liste/ki-auftrag.ts": "451687e54dabb1a82a2e8eb5328571bb9dd490317244b8db37b3b42e9757462c",
+    "lib/maske-liste/namensmuster.ts": "5c7e41e9542e890f85c0d36b750bb5d0a43013359a9a926daf9fc27b5ea67479"
    }
   },
   "datei-organizer": {
