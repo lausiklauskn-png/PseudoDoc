@@ -4,7 +4,7 @@
 // (lib/maske/, Pin HERKUNFT.json) – hier steht nur, was um sie herum gebraucht wird: Auftrag, Ordner, Rückweg.
 
 import { maskieren, zurueckfuehren, MARKE, type MaskeProfil } from "../maske/maske.ts";
-import { listeMitTrenner } from "../maske-liste/maske.ts"; // nur diese Funktion, eigener Pin (scripts/bausteine.mjs)
+import { listeMitTrenner } from "../maske-liste/maske.ts"; // nur diese Funktion: Namen in Listen mit einer Personenspalte, eigener Pin (scripts/bausteine.mjs)
 import type { Pseudonymisierer } from "../maske/ki-auftrag.ts";
 import type { Flaeche } from "./flaechen.ts";
 
@@ -50,7 +50,7 @@ export const korrekturAusText = (verdecken: string, bleibt: string): Korrektur =
  *  Datei 1 verdeckt, mit demselben Platzhalter. */
 export function auftragMaskieren(p: Pseudonymisierer, stuecke: Stueck[], korr: Korrektur, vorher: Record<string, string> = {}): { stuecke: Stueck[]; map: Record<string, string> } {
   stuecke = stuecke.map((s) => ({ ...s, text: sauber(s.text) }));
-  const zusatz = [...new Set(stuecke.flatMap((s) => [...zusatzFunde(s.text), ...listenNamen(s.text, korr.bleibt)]))];
+  const zusatz = [...new Set(stuecke.flatMap((s) => [...zusatzFunde(s.text), ...listeMitTrenner(s.text)]))];
   const profil: MaskeProfil = { personen: [...korr.verdecken, ...zusatz], stellen: [], nieVerdecken: korr.bleibt };
   let map: Record<string, string> = { ...vorher };
   for (const s of stuecke) if (s.text.trim()) map = maskieren(p, s.text, profil, map).map;
@@ -66,9 +66,6 @@ export function auftragMaskieren(p: Pseudonymisierer, stuecke: Stueck[], korr: K
   });
   return { stuecke: fertig, map };
 }
-
-/** Namen in Listen mit einer Personenspalte („Nachname, Vorname – Klasse“), die die Maske selbst nicht kennt; was bleiben darf, nicht. */
-const listenNamen = (text: string, bleibt: string[]): string[] => { const nie = new Set(bleibt.map((w) => w.toLowerCase())); return listeMitTrenner(text).filter((w) => !nie.has(w.toLowerCase())); };
 
 /** Lücken der Maske (Fund 14.11.: „Telefon 0170 1234567.“ – der Satzpunkt danach verhindert den Treffer in den
  *  Familien-Mustern). Bis Modul 25 Gen. 3 das kann, ergänzt der Pseudonymisierer diese Werte als „immer verdecken“. */
@@ -150,7 +147,7 @@ export function freiVerdecken(p: Pseudonymisierer, frei: string, korr: Korrektur
   // „Ole Brink darf bleiben“ gilt auch dann, wenn „Hausverwaltung Brink“ verdeckt ist.
   const bleibtWoerter = new Set([...bleibt].flatMap((w) => w.split(/\s+/)));
   const namen = [...Object.values(bekannt), ...teile].filter((w) => !w.toLowerCase().split(/\s+/).some((x) => bleibtWoerter.has(x)));
-  const r = maskieren(p, text, { personen: [...new Set([...korr.verdecken, ...freiFunde(text), ...listenNamen(text, korr.bleibt), ...namen])], stellen: [], nieVerdecken: korr.bleibt }, bekannt);
+  const r = maskieren(p, text, { personen: [...new Set([...korr.verdecken, ...freiFunde(text), ...listeMitTrenner(text), ...namen])], stellen: [], nieVerdecken: korr.bleibt }, bekannt);
   const ganz = { ...map, ...r.map };
   if (r.leck || r.schonPseudonymisiert) return { frei: null, map: ganz, unsicher: r.unsicher, leck: r.leck || "nicht verdeckt" };
   const fertig = Object.freeze({ text: bleibtGanz(ohneMarke(r.text), r.map, korr.bleibt).replace(/[\uE000-\uF8FF]/g, (c) => gemerkt[c.charCodeAt(0) - 0xe000] || "") });
