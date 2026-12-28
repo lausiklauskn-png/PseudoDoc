@@ -1567,11 +1567,14 @@ const S_TITEL = new RegExp(`^[ \\t]*(?:\\p{L}*(?:klassen|schüler|teilnehmer|anw
 const S_SATZ = /[.!?]["“]?[ \t]*$|(?:(?<![\p{L}\d])\p{Ll}{2,}(?!\p{L})[^\p{L}]+){3}/u;
 export function listeMitTrenner(text: string): string[] {
   if (M14_AUS() || LECK_TEILE_AUS() || (globalThis as { __strichListeAlt?: boolean }).__strichListeAlt) return [];
-  const aus = new Set<string>(), zeilen = text.split("\n"), wort = /^\p{Lu}[\p{L}\p{M}.'’-]*$/u, ZUSATZ = /[ \t]+(?:jun|sen|jr|sr)\.?$/i;
+  // Zitierte Mail („> Name – Klasse“): das Zitatzeichen gehört nicht zur Zelle
+  const aus = new Set<string>(), zeilen = text.replace(/^[ \t]*(?:>[ \t]?)+/gm, "").split("\n"), wort = /^\p{Lu}[\p{L}\p{M}.'’-]*$/u, ZUSATZ = /[ \t]+(?:jun|sen|jr|sr)\.?$/i;
   const zellen = (z: string, t: RegExp) => { const c = z.trim().replace(/^\|[ \t]*|[ \t]*\|$/g, "").split(t).map((x) => x.replace(/^["'„*_]+|["'“”*_]+$/g, "").trim()); while (c.length > 1 && !c[c.length - 1]) c.pop(); return c; };
   const istName = (k: string) => S_NAME.test(k) || T_PERSON.test(k) || SPALTE.find(([re]) => re.test(k))?.[1] === "NAME";
   const kein = (x: string) => { const y = x.replace(/[.,]$/, ""); return sachwort(y) || FELD_KEIN_NAME.test(y) || HAUPTWORT_ENDE.test(y) || KZ_NICHT.has(y); };
   const gewoehnlich = (x: string) => alltagsFest(x) || alsHauptwort(text, x);
+  /** Beginnt hier eine neue Liste mit eigener Überschrift, auch mit anderem Trennzeichen? */
+  const neuerKopf = (z: string) => z.length <= 200 && !/\d/.test(z) && S_TRENNER.slice(0, 8).some((t) => { const c = zellen(z, t); return c.length > 1 && c.length < 13 && istName(c[0].replace(/[ ]?:$/, "")) && !c.slice(1).some((x) => wort.test(x.split(/[ \t]+/)[0]) && x.split(/[ \t]+/).length > 1 && !istName(x)); });
   /** Personen in einer Zelle: „1. Zoraya Quendelin“, „Frau Quendelin (Mutter)“, „Zoraya Quendelin und Tjorven Ahlquist“. `null` = hier steht kein Name. */
   const personen = (wert: string): string[][] | null => {
     const rein = wert.replace(/^(?:(?:[-*•▪☐☑✓]|\d{1,3}[.)])[ \t]*)+/u, "").replace(/[ \t]*\([^()]{0,40}\)$/u, "").trim(); if (!rein || /[⟦\d]/.test(rein)) return null;
@@ -1603,7 +1606,7 @@ export function listeMitTrenner(text: string): string[] {
       const dinge = !einzeln && andere.some((x) => /^(?:zählerstand|verbrauch|kosten|preis|fällig|kategorie|typ|art)$/i.test(x)), offen: string[][] = []; // „Name – Verbrauch: Strom, Wasser“
       let treffer = 0, j = i + 1;
       for (let leer = 0, fremd = 0; j < zeilen.length; j++) {
-        const z = zeilen[j]; if (z === zeilen[i]) break; /* dieselbe Überschrift noch einmal: ab dort liest der nächste Durchgang */ if (!treffer && j - i > 500) break; /* 500 Zeilen ohne einen Namen: keine Personenliste */
+        const z = zeilen[j]; if (z === zeilen[i] || (treffer && neuerKopf(z))) break; /* eine neue Überschrift: ab dort liest der nächste Durchgang */ if (!treffer && j - i > 500) break; /* 500 Zeilen ohne einen Namen: keine Personenliste */
         if (!z.trim()) { if (++leer > 2) break; continue; } if (/^[\s|:+=–—-]+$/.test(z)) continue; if (z.length > 400) break; leer = 0;
         let w = zellen(z, t); if (eng && w.length > kopf.length) w = [z.trim().split(t).slice(0, w.length - kopf.length + 1).join("-"), ...w.slice(w.length - kopf.length + 1)]; // „Zoraya Quendelin-Ahlquist-3a“
         if (w.length > kopf.length + 1 || (w.length < 2 && (!namen[0] || S_SATZ.test(z.replace(/^[ \t]*\d{1,3}[.)]/, "").replace(ZUSATZ, ""))))) { if (++fremd > 1 || S_SATZ.test(z)) break; continue; } // eine Zwischenüberschrift oder eine Zeile ohne Trenner beendet die Liste nicht
@@ -1620,7 +1623,7 @@ export function listeMitTrenner(text: string): string[] {
         });
       }
       if (treffer >= offen.length) offen.forEach(merken);
-      if (treffer) { i = Math.max(i, j - 2); break; } // die gelesenen Zeilen nicht noch einmal als Überschrift ansehen
+      if (treffer) { i = Math.max(i, j - 1); break; } // die gelesenen Zeilen nicht noch einmal als Überschrift ansehen
     }
   }
   return [...aus];
