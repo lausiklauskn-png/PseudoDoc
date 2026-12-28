@@ -1,0 +1,37 @@
+{
+  "app": "PseudoDoc Pro",
+  "fassung": "0.2.2",
+  "datum": "2026-12-28",
+  "freigabe": "Ausgelöst durch die Hauptsitzung Workflow PDF Pro nach unabhängiger Prüfung des Entwurfs #21 (Stand 680b66a)",
+  "inhalt": "Namen in Listen mit einer Personenspalte werden verdeckt, in Dateien und im „Eigenen Auftrag“ (Listen-Erkennung aus der Familienakte 1cb5726, eigener Pin); „darf bleiben“ lässt den erlaubten Namen wieder ganz stehen.",
+  "android": {
+    "datei": "PseudoDoc-Pro-0.2.2.apk",
+    "versionCode": 22,
+    "bytes": 12236356,
+    "sha256": "8e9f9c049f83e484eb50f5577da2ce20de6d6c335f44b459e96d45ef4b803925",
+    "zertifikat_sha256": "53bea630e03851d72b0757730297a757af317e88cb9343e181a370cf50ad52b9",
+    "commit": "ca9507482aa171259793d2457add84ef7fd3e1c5",
+    "lauf": 52403945668,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.2",
+    "geprueft": "Emulator im Lauf; Download von der Hauptsitzung geladen und verglichen, hier mit dem Digest von GitHub abgeglichen"
+  },
+  "windows": {
+    "datei": "PseudoDoc-Pro-Windows-0.2.2-x64-setup.exe",
+    "bytes": 24882418,
+    "sha256": "56ee41f84fcde93c7027b644df5f9c13b3c7496ee36bf01581243198d822a3e4",
+    "commit": "ca9507482aa171259793d2457add84ef7fd3e1c5",
+    "lauf": 52405955816,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.2",
+    "server": "https://family-projekt.de/updates/pseudodoc/PseudoDoc-Pro-Windows-0.2.2-x64-setup.exe",
+    "geprueft": "Download von der Hauptsitzung geladen und verglichen, hier mit dem Digest von GitHub abgeglichen; Update-Server nur im Lauf geprüft, von der Sitzung aus nicht erreichbar"
+  },
+  "basic": "https://lausiklauskn-png.github.io/PseudoDoc/",
+  "nicht_am_geraet": "Kein echtes Android-Gerät, kein Windows-PC geprüft",
+  "grenzen": [
+    "zweite Liste im selben Text, deren Namensspalte nicht vorn steht",
+    "Namen mit Apostroph unter „Vorname Nachname“",
+    "Strich ohne Leerzeichen als Trennzeichen",
+    "sehr lange Listen: 3000 Namen brauchen im Auftrag rund 17 Sekunden (Messung der Hauptsitzung)"
+  ],
+  "naechste_fassung": "0.2.3"
+}

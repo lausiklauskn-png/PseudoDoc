@@ -39,6 +39,9 @@ Tablet; große Ordner (kein Anhalten/Weitermachen); Gesichtserkennung (im Test-C
    Brink“ auf „darf bleiben“ und „Brink“ allein in der Zuordnung, kommt „Ole ⟦NAME-2⟧“ heraus. Kein Leck. Nachgestellt in
    `freiVerdecken` und `auftragMaskieren`. Ursache: `bekannteEinsetzen` (`lib/maske/ki-auftrag.ts`, Quelle Familienakte) lässt nur stehen,
    was genau dem Eintrag entspricht. Beim Beheben: „Brink“ allein und „Mara Brink“ müssen verdeckt bleiben; Probe für beide Wege.
+6. **Vorgemerkt für eine Fassung nach 0.2.2 (Prüfung durch die Hauptsitzung, 28.12.2026):** sehr lange Namenslisten sind langsam (3000 Namen rund 17 s im Auftrag);
+   lesbar bleiben können Namen in einer zweiten Liste, deren Namensspalte nicht vorn steht, Namen mit Apostroph unter „Vorname Nachname“ und Listen mit Strich
+   ohne Leerzeichen (alle an der Quelle, Familienakte `lib/maske.ts`).
 
 ## Fragen an Klaus
 

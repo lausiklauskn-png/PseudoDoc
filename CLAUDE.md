@@ -10,7 +10,7 @@ Diese Datei liest jede Sitzung zuerst.
 Flächen) → mit einem Klick zur KI (ChatGPT, Claude, Claude Code, Gemini: Text + Bild in die Zwischenablage, Seite öffnet sich) →
 Antwort zurück → echte Angaben wieder drin. **Einfach in der Bedienung, höchster Stand in der Technik** (Klaus: „einfach, aber genial“ ·
 „Einfach bedeutet nicht niedriger Standard … höher als die Familienakte“). Teil der Pro-App-Familie: Basic = Web-App (Pages),
-**Pro = Android/Windows** (**0.2.1 veröffentlicht 22.12., nicht erneut ausgeben; nächste 0.2.2**, Nachweise `docs/VEROEFFENTLICHUNG-0.2.1.json`, `-0.2.0.json`, `-0.1.0.json`; Symbol = Maske mit 3D-Schatten; alles in `docs/PRO.md`). Verbindung zu anderen Apps vorbereitet, nicht eingeschaltet.
+**Pro = Android/Windows** (**0.2.2 veröffentlicht 28.12., nicht erneut ausgeben; nächste 0.2.3**, Nachweise `docs/VEROEFFENTLICHUNG-0.2.2.json`, `-0.2.1.json`, `-0.2.0.json`, `-0.1.0.json`; Symbol = Maske mit 3D-Schatten; alles in `docs/PRO.md`). Verbindung zu anderen Apps vorbereitet, nicht eingeschaltet.
 
 **PseudoDoc ist Kern für „Mit großer KI sortieren“ (Klaus 28.11.2026):** gebaut wird im Datei-Organizer, der `lib/pseudo/` von hier byte-gleich mit Pin übernimmt. Kern ohne Oberfläche lassen, Änderungen im Abschlussbrief nennen. [Teilauftrag](docs/BRIEF_SITZUNG_2026-11-29_SORTIEREN-MIT-GROSSER-KI.md).
 
@@ -39,7 +39,7 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
 - **Eigener Auftrag (freier Text) nur verdeckt (22.12.2026):** `auftragText` nimmt `frei` nur als Ergebnis von `freiVerdecken` (gleiche
   Maske und Zuordnung), sonst Abbruch. Die zurückgegebene `map` muss gespeichert werden, sonst fehlt der Rückweg. Gespeichert wird nur die
   verdeckte Fassung. Proben: Kern 105, Oberfläche 71.
-- **0.2.2 in Arbeit (28.12.2026, Entwurf, ausgegeben wird durch die Hauptsitzung Workflow PDF Pro):** Namen in Listen mit einer Personenspalte
+- **Seit 0.2.2 (28.12.2026):** Namen in Listen mit einer Personenspalte
   („Nachname, Vorname – Klasse“) werden verdeckt. Dafür liegt `listeMitTrenner` aus einem neueren Stand der Familienakte unter `lib/maske-liste/`
   (eigener Pin `familienakte-liste`). **Die ganze neuere Maske nicht übernehmen**, ohne das zu klären: sie lässt Namen in Firmen („Bäckerei
   Quendelin“) absichtlich lesbar, hier sind sie verdeckt. „Ole Brink darf bleiben“ steht wieder ganz da, auch wenn „Brink“ allein verdeckt ist
