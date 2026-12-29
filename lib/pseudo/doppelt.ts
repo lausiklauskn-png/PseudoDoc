@@ -120,7 +120,9 @@ export function doppeltMaskieren(p: Pseudonymisierer, text: string, eigene: stri
   let vor = wahl.fertig;
   if (!vor) {
     const n = vorab(p, text, eigene, map), neu = Object.fromEntries(Object.entries(n.map).map(([k, v]) => [k, zu(v)])), st = stellen(o, zu(n.text), neu);
-    vor = { stellen: st || [], werte: st ? [] : Object.entries(neu).filter(([k, v]) => !(k in map) && v.length >= 3).map(([, v]) => v) };   // nicht zurückführbar: die Werte gehen als bekannte Namen in die bisherige Maske
+    // Die bisherige Maske einmal für sich, ohne alles schon Bekannte: „KN-AB 123“ ist sonst ein Name und eine Zahl statt eines Kennzeichens.
+    const allein = bisher(p, o, { personen: eigene, stellen: [] }, {}), sa = stellen(o, ohneGruppe(allein.text.replace(/^⟦PSEUDONYMISIERT[^⟧]*⟧\n?/, ""), allein.map), allein.map);
+    vor = { stellen: [...(st || []), ...(sa || [])], werte: st ? [] : Object.entries(neu).filter(([k, v]) => !(k in map) && v.length >= 3).map(([, v]) => v) };   // nicht zurückführbar: die Werte gehen als bekannte Namen in die bisherige Maske
   }
   let b = bisher(p, o, { personen: [...personen, ...vor.werte], stellen: [] }, map);
   const alt = stellen(o, ohneGruppe(b.text.replace(/^⟦PSEUDONYMISIERT[^⟧]*⟧\n?/, ""), b.map), b.map);

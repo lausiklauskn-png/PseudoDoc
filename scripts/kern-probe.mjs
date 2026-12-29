@@ -103,6 +103,7 @@ ok("Korrektur: „immer verdecken“ greift", !r2.stuecke[1].fassung.includes("S
   ok("Eigener Auftrag: hinter der Nummer bleibt der Satz lesbar", !/Quendelin|4711882/.test(fs.frei.text) && fs.frei.text.includes("Antwort bis 03.12.2026."), fs.frei.text);
   const fi = eins("Hausverwaltung Mooskamp\nHerr Otto Mooskamp, Autohaus Quendelin"); ok("Beide Masken: keine nimmt der anderen den Halt (Name samt Firmenwort)", !/Mooskamp|Quendelin|Hausverwaltung|Autohaus|Otto/.test(fi.fassung), fi.fassung);
   const it = "Diagnose: F32.1, E11.9\nFrau Zoraya Quendelin", icd = eins(it); ok("Diagnose verdeckt, ohne die Krankheitsgruppe zu nennen, Rückweg gleich", /^Diagnose: ⟦ICD-1⟧, ⟦ICD-2⟧$/m.test(icd.fassung) && !/F32|E11|Psyche|\[|Quendelin/.test(icd.fassung.replace(/^⟦PSEUDONYMISIERT[^\n]*/, "")) && icd.zurueck === it, icd.fassung);
+  const kz = eins("E11.9 Ayşe KN-AB 123 | WEISS | 2026\n\nMOOSKAMP ledig Mooskamp-Quendelin, kommt: Telefon: Zoraya A B ä gez., A B; Diagnose: Osterloh; 04321/98765\nDiagnose:"); ok("Kennzeichen bleibt ganz verdeckt, auch wenn ein Teil als Name gilt", !/KN-AB|123/.test(kz.fassung), kz.fassung);
   const kl = eins("Schreib Frau Otto und Herrn Otto Quellmann, dass die Otto GmbH liefert."); ok("„Frau Otto“ neben der „Otto GmbH“ verdeckt", !/Frau Otto|Quellmann/.test(kl.fassung) && !kl.leck, `${kl.leck} ${kl.fassung}`);
   const ang = "Familienstand: ledig\nName: Otto Quendelin", an = eins(ang); ok("Rückweg auch hinter „Familienstand“", an.zurueck === ang, an.zurueck);
 }
