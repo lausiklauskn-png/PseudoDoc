@@ -157,6 +157,21 @@ try {
   const freiAblage = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType("text/plain")).text());
   soll("Eigener Auftrag, Zwischenablage: Name, Telefon, IBAN verdeckt", freiAblage.includes("Schreib an Frau ⟦") && !FREI.test(freiAblage), freiAblage.slice(0, 400));
   soll("Eigener Auftrag: Seite zeigt, was hinausgeht", !FREI.test(await page.locator("[data-frei-fassung]").textContent({ timeout: 2000 }).catch(() => "Petra")));
+  // Tippen rechnet nicht bei jedem Buchstaben, und solange noch nicht verdeckt ist, geht nichts hinaus.
+  await page.evaluate(() => { window.__fassungen = 0; new MutationObserver(() => window.__fassungen++).observe(document.querySelector("[data-frei-fassung]").parentNode, { childList: true }); });
+  await page.locator("[data-frei]").press("End"); await page.locator("[data-frei]").pressSequentially(" Danke, Frau Petra Musterfrau", { delay: 15 });
+  soll("Eigener Auftrag: beim Tippen steht „Wird verdeckt“ da, gerechnet wird erst in der Pause", (await page.locator("[data-frei-wartet]").count()) === 1 && (await page.evaluate(() => window.__fassungen)) <= 2, await page.evaluate(() => window.__fassungen));
+  await page.evaluate(async () => { await navigator.clipboard.writeText("leer"); document.querySelector("[data-kopieren]").click(); });
+  await page.waitForTimeout(150);
+  soll("… ein Tipp dazwischen gibt den alten Auftrag nicht hinaus, mit Satz", (await page.evaluate(() => navigator.clipboard.readText())) === "leer" && /Einen Augenblick/.test(await page.locator("[data-meldung]").first().textContent()));
+  await page.waitForTimeout(900); await page.click("[data-kopieren]"); await page.waitForTimeout(500);
+  const danke = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType("text/plain")).text());
+  soll("… danach geht der ganze Auftrag verdeckt hinaus", /Danke, Frau ⟦/.test(danke) && !FREI.test(danke), (danke.match(/.*(?:Schreib an|Danke).*/) || [danke.slice(0, 700)])[0]);
+  // Verdecken zeigt vorher an, dass gerechnet wird
+  await page.evaluate(() => { window.__anzeige = []; new MutationObserver(() => { const x = document.querySelector("[data-laeuft]"); if (x) requestAnimationFrame(() => window.__anzeige.push(x.textContent)); }).observe(document.body, { childList: true, subtree: true }); });
+  await page.evaluate(() => { document.querySelector("[data-korrigieren]").open = true; }); await page.click("[data-neu-rechnen]"); await page.waitForTimeout(900);
+  soll("Verdecken: die Anzeige steht da, bevor gerechnet wird, und ist danach weg", (await page.evaluate(() => window.__anzeige)).some((x) => /Angaben werden verdeckt/.test(x)) && (await page.locator("[data-laeuft]").count()) === 0);
+  await page.fill("[data-frei]", "Schreib an Frau Petra Musterfrau, Telefon 0171 9876543, IBAN DE75 5121 0800 1245 1261 99, wegen Ratenzahlung."); await page.waitForTimeout(1200);
   const freiZip = await laden(() => page.click("[data-zip]"));
   const freiMd = new TextDecoder().decode(await zipEintrag(new Uint8Array(freiZip.bytes), "2-Fuer-die-KI/AUFTRAG.md"));
   soll("Eigener Auftrag, ZIP: verdeckt", freiMd.includes("Schreib an Frau ⟦") && !FREI.test(new TextDecoder().decode(freiZip.bytes)));

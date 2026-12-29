@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-12-28",
+ "erzeugt": "2026-12-29",
  "quellen": {
   "familienakte": {
    "repo": "lausiklauskn-png/Meine-Familienakte",
@@ -13,9 +13,9 @@
   },
   "familienakte-liste": {
    "repo": "lausiklauskn-png/Meine-Familienakte",
-   "commit": "1cb5726",
+   "commit": "338b724",
    "dateien": {
-    "lib/maske-liste/maske.ts": "9edb994ab3376a90253c21abafe659f45e00ece5c5fb90c594f60c6850e19eda",
+    "lib/maske-liste/maske.ts": "6b5de06045cff159490cbc4af2e681a336790993568f20e4386dd6d1a9df2b5d",
     "lib/maske-liste/ki-auftrag.ts": "451687e54dabb1a82a2e8eb5328571bb9dd490317244b8db37b3b42e9757462c",
     "lib/maske-liste/namensmuster.ts": "5c7e41e9542e890f85c0d36b750bb5d0a43013359a9a926daf9fc27b5ea67479"
    }
