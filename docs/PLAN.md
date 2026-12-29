@@ -42,6 +42,9 @@ Tablet; große Ordner (kein Anhalten/Weitermachen); Gesichtserkennung (im Test-C
 6. **Vorgemerkt für eine Fassung nach 0.2.2 (Prüfung durch die Hauptsitzung, 28.12.2026):** sehr lange Namenslisten sind langsam (3000 Namen rund 17 s im Auftrag);
    lesbar bleiben können Namen in einer zweiten Liste, deren Namensspalte nicht vorn steht, Namen mit Apostroph unter „Vorname Nachname“ und Listen mit Strich
    ohne Leerzeichen (alle an der Quelle, Familienakte `lib/maske.ts`).
+7. **Vorgemerkt für 0.2.4 (Prüfung durch die Hauptsitzung, 29.12.2026):** nach „Neu pseudonymisieren“ ist die alte Fassung noch wenige Millisekunden kopierbar
+   (`gesperrt()` auch halten, solange „Angaben werden verdeckt …“ läuft); „Kunde“ wird selten falsch als Leck gemeldet (2 von 4846 Texten); eine zweite Tabelle
+   „Telefon: Nachname, Vorname“ mit Doppelpunkt oder drei Leerzeichen (an der Quelle, Familienakte `lib/maske.ts`).
 
 ## Fragen an Klaus
 

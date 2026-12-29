@@ -58,16 +58,18 @@ echo "== öffentlicher Schlüssel:"; openssl pkey -in signatur.pem -pubout | sed
 main-Commit, `bestaetigung` = `ja`) und „PseudoDoc Pro Windows veröffentlichen“. Die Läufe bauen, signieren, prüfen, veröffentlichen,
 unterschreiben den Feed und laden nach `family-projekt.de/updates/pseudodoc/` hoch.
 
-**0.2.3** – in Arbeit (Entwurf, Android Code 23): „Was ist neu“: Nummern und Geburtsdaten in Tabellen („Name | Kundennummer | Geburtsdatum“) werden verdeckt. „Darf bleiben“
+**0.2.3** – ✅ veröffentlicht am 29.12.2026 (Nachweis `docs/VEROEFFENTLICHUNG-0.2.3.json`, Kartendaten `docs/markt/0.2.3/`; nicht erneut ausgeben, nächste 0.2.4). „Was ist neu“: Nummern und Geburtsdaten in Tabellen („Name | Kundennummer | Geburtsdatum“) werden verdeckt. „Darf bleiben“
 mit einem einzelnen Wort („Otto“) gibt nur dieses Wort frei, nicht mehr „Otto Quendelin“. Kein falscher Halt mehr, wenn ein verdecktes Wort in einem anderen steckt („Otto“,
 „Ottomotor“). Sehr lange Namenslisten brauchen länger (1000 Namen rund 10 Sekunden); dabei steht „Angaben werden verdeckt …“ da. Diagnosen nennen der KI nicht mehr die Krankheitsgruppe. Der eigene Auftrag wird erst in der Tipppause verdeckt.
 
-**0.2.2** – ✅ veröffentlicht am 28.12.2026 (Nachweis `docs/VEROEFFENTLICHUNG-0.2.2.json`; nicht erneut ausgeben, nächste 0.2.3). Ablauf (nur auf Klaus' Wort), beide Läufe von `main`, in dieser Reihenfolge:
-1. `android-release.yml`: `tag` = `v0.2.2`, `commit` = voller aktueller `main`-Commit (Prüfung „android“ dort grün), `bestaetigung` = `ja`,
-   `entwurf_freigeben` = aus. Legt das Release `v0.2.2` an.
+**0.2.2** – ✅ veröffentlicht am 28.12.2026 (Nachweis `docs/VEROEFFENTLICHUNG-0.2.2.json`).
+
+**Ablauf für 0.2.4** (nur auf Klaus' Wort), beide Läufe von `main`, in dieser Reihenfolge:
+1. `android-release.yml`: `tag` = `v0.2.4`, `commit` = voller aktueller `main`-Commit (Prüfung „android“ dort grün), `bestaetigung` = `ja`,
+   `entwurf_freigeben` = aus. Legt das Release `v0.2.4` an.
 2. Danach `windows-release.yml`: `bestaetigung` = `ja`. Hängt den Installer an dasselbe Release; ohne Release bricht der letzte Schritt ab.
 3. `windows-an-release.yml` ist nicht nötig (nur Nachholweg, braucht einen ausgefüllten Nachweis).
-Zwischen 1 und 2 nichts nach `main` mergen, damit beide aus demselben Commit kommen. Danach `docs/VEROEFFENTLICHUNG-0.2.2.json` ausfüllen.
+Zwischen 1 und 2 nichts nach `main` mergen, damit beide aus demselben Commit kommen. Danach `docs/VEROEFFENTLICHUNG-0.2.4.json` ausfüllen.
 
 ## Grenzen (benannt)
 

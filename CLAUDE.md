@@ -10,7 +10,7 @@ Diese Datei liest jede Sitzung zuerst.
 Flächen) → mit einem Klick zur KI (ChatGPT, Claude, Claude Code, Gemini: Text + Bild in die Zwischenablage, Seite öffnet sich) →
 Antwort zurück → echte Angaben wieder drin. **Einfach in der Bedienung, höchster Stand in der Technik** (Klaus: „einfach, aber genial“ ·
 „Einfach bedeutet nicht niedriger Standard … höher als die Familienakte“). Teil der Pro-App-Familie: Basic = Web-App (Pages),
-**Pro = Android/Windows** (**0.2.2 veröffentlicht 28.12., nicht erneut ausgeben; nächste 0.2.3**, Nachweise `docs/VEROEFFENTLICHUNG-0.2.2.json`, `-0.2.1.json`, `-0.2.0.json`, `-0.1.0.json`; Symbol = Maske mit 3D-Schatten; alles in `docs/PRO.md`). Verbindung zu anderen Apps vorbereitet, nicht eingeschaltet.
+**Pro = Android/Windows** (**0.2.3 veröffentlicht 29.12., nicht erneut ausgeben; nächste 0.2.4**, Nachweise `docs/VEROEFFENTLICHUNG-0.2.3.json`, `-0.2.2.json`, `-0.2.1.json`, `-0.2.0.json`, `-0.1.0.json`; Symbol = Maske mit 3D-Schatten; alles in `docs/PRO.md`). Verbindung zu anderen Apps vorbereitet, nicht eingeschaltet.
 
 **PseudoDoc ist Kern für „Mit großer KI sortieren“ (Klaus 28.11.2026):** gebaut wird im Datei-Organizer, der `lib/pseudo/` von hier byte-gleich mit Pin übernimmt. Kern ohne Oberfläche lassen, Änderungen im Abschlussbrief nennen. [Teilauftrag](docs/BRIEF_SITZUNG_2026-11-29_SORTIEREN-MIT-GROSSER-KI.md).
 
@@ -45,7 +45,7 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
   Quendelin“) absichtlich lesbar, hier sind sie verdeckt. „Ole Brink darf bleiben“ steht wieder ganz da, auch wenn „Brink“ allein verdeckt ist
   (`bleibtGanz`). ⚠ Lesbar bleiben kann der Vorname bei der Überschrift „Vorname Nachname“ vor mehreren Leerzeichen und der Name bei Kommas
   neben Beträgen mit Komma (an die Quelle gemeldet). Proben: Kern 115, Oberfläche 71. Nicht am Gerät.
-- **0.2.3 (29.12.2026, Entwurf):** zwei Fassungen der Maske zusammen (`lib/pseudo/doppelt.ts`), nie nacheinander (die erste nähme der zweiten den Halt): die neuere (`lib/maske-liste/` @ `338b724`: Nummern und
+- **Seit 0.2.3 (29.12.2026):** zwei Fassungen der Maske zusammen (`lib/pseudo/doppelt.ts`), nie nacheinander (die erste nähme der zweiten den Halt): die neuere (`lib/maske-liste/` @ `338b724`: Nummern und
   Geburtstage in Tabellen) und die bisherige (`lib/maske/`, verdeckt auch Namen in Firmen) lesen denselben Text, verdeckt wird jede Stelle, die eine von beiden findet. „Darf bleiben“ kennt keine von beiden, es wird
   danach zurückgesetzt (`bleibtGanz`); ein einzelnes Wort steht nur frei, wenn es allein steht. Lange Texte gehen in Abschnitten durch die neuere Maske (`abschnitte`).
   **Bei jeder Änderung daran `node scripts/messung-maske.mjs 600 <Startzahl>` mit mehreren Startzahlen:** lesbar, gesperrt und Rückweg müssen 0 sein. Wer `lib/pseudo/`
