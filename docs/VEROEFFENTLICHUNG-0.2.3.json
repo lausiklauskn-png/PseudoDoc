@@ -1,0 +1,36 @@
+{
+  "app": "PseudoDoc Pro",
+  "fassung": "0.2.3",
+  "datum": "2026-12-29",
+  "freigabe": "Ausgelöst durch die Hauptsitzung Workflow PDF Pro nach unabhängiger Prüfung des Entwurfs #23 (Stand 3eead1e)",
+  "inhalt": "Nummern und Geburtsdaten in Tabellen, Tabellen mit Leerzeilen und mehrere Tabellen untereinander werden verdeckt. Die neuere Maske (Familienakte 338b724) und die bisherige lesen denselben Text, verdeckt wird jede Stelle, die eine von beiden findet. „Darf bleiben“ mit einem einzelnen Wort gibt nur dieses Wort frei. Diagnosen nennen der KI die Krankheitsgruppe nicht mehr.",
+  "android": {
+    "datei": "PseudoDoc-Pro-0.2.3.apk",
+    "versionCode": 23,
+    "bytes": 12277316,
+    "sha256": "6fd5b3ac46cd356c2f6857c92fe80119048902943eb13f8ce373c6266768e013",
+    "zertifikat_sha256": "53bea630e03851d72b0757730297a757af317e88cb9343e181a370cf50ad52b9",
+    "commit": "a26a569f18c5a577e6daaf85143d8f86541e3864",
+    "lauf": 52471510221,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.3",
+    "geprueft": "Emulator im Lauf; Angaben der Hauptsitzung, hier mit dem Digest von GitHub abgeglichen"
+  },
+  "windows": {
+    "datei": "PseudoDoc-Pro-Windows-0.2.3-x64-setup.exe",
+    "bytes": 24921389,
+    "sha256": "3b5b022d01d0e82945a3b4832b2510012e3c0f4002b4269bae6ceb1ff7ebae84",
+    "commit": "a26a569f18c5a577e6daaf85143d8f86541e3864",
+    "lauf": 52472552960,
+    "release": "https://github.com/lausiklauskn-png/PseudoDoc/releases/tag/v0.2.3",
+    "server": "https://family-projekt.de/updates/pseudodoc/PseudoDoc-Pro-Windows-0.2.3-x64-setup.exe",
+    "geprueft": "Angaben der Hauptsitzung, hier mit dem Digest von GitHub abgeglichen; Update-Server von der Sitzung aus nicht erreichbar"
+  },
+  "basic": "https://lausiklauskn-png.github.io/PseudoDoc/",
+  "nicht_am_geraet": "Kein echtes Android-Gerät, kein Windows-PC geprüft",
+  "grenzen": [
+    "ein Name ohne jeden Zusammenhang und eine Liste unter „Beschriftung:“ ohne bekannten Vornamen können lesbar bleiben; dafür gibt es „Immer verdecken“",
+    "zweite Tabelle „Telefon: Nachname, Vorname“ mit Doppelpunkt oder drei Leerzeichen (Quelle)",
+    "lange Namenslisten: 100 Namen gut 1 Sekunde, 1000 Namen rund 10"
+  ],
+  "naechste_fassung": "0.2.4"
+}
