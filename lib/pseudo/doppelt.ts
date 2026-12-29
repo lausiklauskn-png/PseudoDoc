@@ -91,7 +91,7 @@ function vorabStueck(p: Pseudonymisierer, text: string, personen: string[], map:
   return { text: r.text.replace(TOKEN, (t) => um.get(t) ?? t), map: m };
 }
 
-/** Hinter einem Diagnose-Code nennt die Maske die Gruppe („⟦ICD-1⟧ [Kreislauf]“); im Original steht sie nicht. */
+/** Hinter einem Diagnose-Code nennt die bisherige Maske die Krankheitsgruppe („⟦ICD-1⟧ [Psyche]“). Die geht die KI nichts an und bliebe auf dem Rückweg im Text stehen: weg damit. */
 const ohneGruppe = (t: string, map: Record<string, string>) => t.replace(/(⟦ICD-\d+⟧) \[([^\]\n]*)\]/g, (m, tok, g) => (map[tok] && icdGruppe(map[tok]) === g ? tok : m));
 
 type Stelle = { ab: number; bis: number; art: string };
@@ -126,7 +126,7 @@ export function doppeltMaskieren(p: Pseudonymisierer, text: string, eigene: stri
   const alt = stellen(o, ohneGruppe(b.text.replace(/^⟦PSEUDONYMISIERT[^⟧]*⟧\n?/, ""), b.map), b.map);
   if (!alt) {   // nicht zurückführbar: dann allein die bisherige Maske, und was die neuere gefunden hat, geht als bekannter Wert hinein
     b = bisher(p, o, { personen: [...personen, ...vor.werte, ...vor.stellen.map((x) => o.slice(x.ab, x.bis)).filter((w) => w.trim().length >= 3)], stellen: [] }, map);
-    const text1 = auf(b.text), karte1 = Object.fromEntries(Object.entries(b.map).map(([k, v]) => [k, auf(v)]));
+    const text1 = auf(ohneGruppe(b.text, b.map)), karte1 = Object.fromEntries(Object.entries(b.map).map(([k, v]) => [k, auf(v)]));
     return { text: text1, map: karte1, unsicher: b.unsicher.map(auf), leck: leckSuchen(text1, karte1), schonPseudonymisiert: false, vorab: vor };
   }
   const zusammen: Stelle[] = [];
@@ -140,7 +140,7 @@ export function doppeltMaskieren(p: Pseudonymisierer, text: string, eigene: stri
   for (const x of zusammen) {
     const wert = o.slice(x.ab, x.bis); let tok = da.get(wert);
     if (!tok) { hoch[x.art] = (hoch[x.art] || 0) + 1; tok = `⟦${x.art}-${hoch[x.art]}⟧`; ganz[tok] = wert; da.set(wert, tok); }
-    aus += o.slice(letzte, x.ab) + tok + (x.art === "ICD" && !o.startsWith(" [", x.bis) ? ` [${icdGruppe(wert)}]` : ""); letzte = x.bis;
+    aus += o.slice(letzte, x.ab) + tok; letzte = x.bis;
   }
   const fertig = auf(aus + o.slice(letzte)), karte = Object.fromEntries(Object.entries(ganz).map(([k, v]) => [k, v.replace(PLATZ, (c) => map[auf(c)] ?? auf(c))]));   // nie ein Platzhalter im anderen
   // Modul 25 hält „Otto“ in „Ottomotor“ für ein Leck; gezählt wird nur, was als ganzes Wort dasteht.
