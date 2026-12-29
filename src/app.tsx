@@ -4,7 +4,7 @@
 // entfernt, Bilder neu gezeichnet (keine Metadaten), Zuordnung verschlüsselt, Leck-Sperre. Kein Netz, keine KI in der App.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArchiveRestore, Camera, Copy, Download, Eye, FileDown, FileText, FolderOpen, Image as BildSymbol, KeyRound, Pencil, RotateCcw, Share2, ShieldAlert, Trash2, Undo2, Upload, X } from "lucide-react";
-import { Info, Ablaufbild } from "./ui.tsx";
+import { Info, Ablaufbild, gezeichnet } from "./ui.tsx";
 import { Logo } from "./logo.tsx";
 import { auftragMaskieren, freiVerdecken, kiDateien, allesInEinerDatei, antwortenZurueck, stellenImBild, kennzeichenImBild, kennung as kennungAus, artName, korrekturAusText, auftragAusText, STILE, ZIELE as AUFGABEN, ORDNER, type Stueck, type AuftragWahl, type Zurueck } from "../lib/pseudo/auftrag.ts";
 import { ausPixeln, type Flaeche } from "../lib/pseudo/flaechen.ts";
@@ -141,8 +141,11 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
 
   const bildUrl = (k: string, b?: Blob) => { if (!b) return ""; if (!urls.current.has(k)) urls.current.set(k, URL.createObjectURL(b)); return urls.current.get(k)!; };
   // Der eigene Auftrag geht durch dieselbe Maske und Zuordnung wie die Dateien; `wahl.frei` (Klartext) bleibt in dieser Seite.
-  const frei = useMemo(() => p ? freiVerdecken(p, wahl.frei, korrekturAusText(verdecken, bleibt), map) : { frei: null, map, unsicher: [], leck: wahl.frei.trim() ? "Maske fehlt" : null }, [p, wahl.frei, verdecken, bleibt, map]);
-  const wahlMitId: AuftragWahl = useMemo(() => ({ ...wahl, frei: frei.frei, auftragId }), [wahl, frei, auftragId]);
+  // Gerechnet wird, wenn das Tippen kurz ruht oder das Feld verlassen wird, nicht bei jedem Buchstaben (bei langen Namenslisten je 0,4 s). Bis dahin geht nichts hinaus (`gesperrt`).
+  const [freiStill, setFreiStill] = useState("");
+  useEffect(() => { const uhr = setTimeout(() => setFreiStill(wahl.frei), 350); return () => clearTimeout(uhr); }, [wahl.frei]);
+  const frei = useMemo(() => p ? freiVerdecken(p, freiStill, korrekturAusText(verdecken, bleibt), map) : { frei: null, map, unsicher: [], leck: freiStill.trim() ? "Maske fehlt" : null }, [p, freiStill, verdecken, bleibt, map]);
+  const wahlMitId: AuftragWahl = useMemo(() => ({ ziel: wahl.ziel, stile: wahl.stile, frei: frei.frei, auftragId }), [wahl.ziel, wahl.stile, frei, auftragId]);
   const raus = stuecke.filter((s) => !s.weglassen && (s.fassung || s.bild));
   const bilderRaus = raus.filter((s) => s.bild);
   const lecks = raus.filter((s) => s.leck);
@@ -154,6 +157,7 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       const alt = stuecke.find((s) => s.kennung === e.kennung);
       return { ...e.g.stueck, kennung: e.kennung, weglassen: alt?.weglassen, bild: e.g.stueck.bild ? { ...e.g.stueck.bild, flaechen: alt?.bild?.flaechen ?? e.g.stueck.bild.flaechen } : undefined } as Stueck;
     });
+    setLaeuft("Angaben werden verdeckt …"); await gezeichnet();
     const r = auftragMaskieren(p, roh, korrekturAusText(v, b));
     const werte = Object.values(r.map);
     const neu = await Promise.all(liste.map(async (e) => {
@@ -167,7 +171,7 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       if (s.bild && !alt?.bild) s.bild = { ...s.bild, flaechen: neu.find((x) => x.kennung === s.kennung)!.vorschlaege };
       return s;
     });
-    setEintraege(neu); setStuecke(fertig); setMap(r.map);
+    setEintraege(neu); setStuecke(fertig); setMap(r.map); setLaeuft("");
     const f = freiVerdecken(p, wahl.frei, korrekturAusText(v, b), r.map);
     await merken(fertig, f.map, neu, { ...wahlMitId, frei: f.frei });
   }
@@ -189,7 +193,6 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
       setLaeuft(`Datei ${i + 1} von ${eingaenge.length}: ${eingaenge[i].name}`);
       for (const g of await lesen(eingaenge[i], (s) => setLaeuft(`Datei ${i + 1} von ${eingaenge.length} · ${s}`))) neu.push({ kennung: kennungAus(nr++), g, vorschlaege: [] });
     }
-    setLaeuft("Pseudonymisieren …");
     await rechnen([...eintraege, ...neu]);
     setLaeuft("");
     setMeldung({ text: `${neu.length} ${neu.length === 1 ? "Stück" : "Stücke"} pseudonymisiert. Kurz ansehen – dann zur KI.`, art: "gut" });
@@ -247,10 +250,11 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
   }
 
   const gesperrt = () => {
+    if (wahl.frei !== freiStill) { setFreiStill(wahl.frei); setMeldung({ text: "Einen Augenblick – dein Auftrag wird noch verdeckt. Bitte gleich noch einmal tippen.", art: "halt" }); return true; }
     if (frei.leck) { setMeldung({ text: "Halt: Im eigenen Auftrag steht noch eine Angabe im Klartext. Bitte umformulieren.", art: "halt" }); return true; }
     if (lecks.length) { setMeldung({ text: `Halt: In ${lecks.map((s) => s.kennung).join(", ")} steht noch ein verdeckter Wert im Klartext. Bitte ansehen und korrigieren.`, art: "halt" }); return true; }
     if (!raus.length) { setMeldung({ text: "Noch nichts zum Hinausgeben – zuerst eine Datei hineinlegen.", art: "halt" }); return true; }
-    if (!paket) { setMeldung({ text: "Einen Augenblick – die Bilder werden noch abgedeckt.", art: "halt" }); return true; }
+    if (!paket || paket.wahl !== wahlMitId) { setMeldung({ text: "Einen Augenblick – das Paket wird noch fertig gemacht. Bitte gleich noch einmal tippen.", art: "halt" }); return true; }
     return false;
   };
 
@@ -352,8 +356,9 @@ function HinSeite({ zumRueckweg, beispiel, benutzt }: { zumRueckweg: (id: string
         <span className="pd-trenner" aria-hidden="true"/>
         {STILE.map((s) => { const an = wahl.stile.includes(s.id); return <button key={s.id} type="button" className={`chip leicht ${an ? "an" : ""}`} aria-pressed={an} onClick={() => setWahl({ ...wahl, stile: an ? wahl.stile.filter((x) => x !== s.id) : [...wahl.stile, s.id] })} data-stil={s.id}>{s.name}</button>; })}
       </div>
-      <input className="pd-frei" value={wahl.frei} onChange={(e) => setWahl({ ...wahl, frei: e.target.value })} placeholder="Was soll die KI tun? (frei, z. B. „Bitte um Ratenzahlung in drei Raten“)" data-frei/>
-      {frei.frei && frei.frei.text !== wahl.frei.trim() && <p className="leise pd-frei-fassung" data-frei-fassung>So geht es hinaus: {markiert(frei.frei.text, frei.map)}</p>}
+      <input className="pd-frei" value={wahl.frei} onChange={(e) => setWahl({ ...wahl, frei: e.target.value })} onBlur={() => setFreiStill(wahl.frei)} placeholder="Was soll die KI tun? (frei, z. B. „Bitte um Ratenzahlung in drei Raten“)" data-frei/>
+      {wahl.frei !== freiStill && <p className="leise" data-frei-wartet>Wird verdeckt …</p>}
+      {wahl.frei === freiStill && frei.frei && frei.frei.text !== wahl.frei.trim() && <p className="leise pd-frei-fassung" data-frei-fassung>So geht es hinaus: {markiert(frei.frei.text, frei.map)}</p>}
       {bilderRaus.length > 0 && <label className="umschalter pd-bilder"><input type="checkbox" checked={mitBildern} onChange={(e) => setMitBildern(e.target.checked)} data-mit-bildern/> <BildSymbol size={16}/> {bilderRaus.length === 1 ? "Abgedecktes Bild mitgeben" : `${bilderRaus.length} abgedeckte Bilder mitgeben (als ein Bild)`}</label>}
       <div className="pd-ziele">
         {ZIELE.map((z) => <button key={z.id} type="button" className={`pd-ziel pd-ziel-${z.id}`} onClick={() => void zurKi(z)} disabled={!raus.length} data-ki={z.id}>

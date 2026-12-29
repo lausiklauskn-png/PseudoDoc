@@ -4,7 +4,7 @@
 // Kein Virenscanner. Was nicht gelesen werden kann, heißt „nicht geprüft“, nie „in Ordnung“.
 import { useRef, useState, type ReactNode } from "react";
 import { CheckCircle2, Download, FileText, FolderOpen, Info as InfoSymbol, RotateCcw, Share2, ShieldAlert, TriangleAlert, Upload } from "lucide-react";
-import { Info } from "./ui.tsx";
+import { Info, gezeichnet } from "./ui.tsx";
 import { erkenneArt } from "../lib/bausteine/dateiart.ts";
 import { officeText } from "../lib/bausteine/zip.ts";
 import { auftragMaskieren, sauber, UNSICHTBAR, kennung as kennungAus, type Stueck } from "../lib/pseudo/auftrag.ts";
@@ -155,10 +155,10 @@ export function PruefSeite({ modus }: { modus: "rein" | "raus" }) {
     const neu: Zeile[] = [];
     const liste = eingaenge.filter((x) => !ueberspringen(x.name));
     for (let i = 0; i < liste.length; i++) {
-      setLaeuft(`Prüfe ${i + 1} von ${liste.length}: ${liste[i].name}`);
+      setLaeuft(`Prüfe ${i + 1} von ${liste.length}: ${liste[i].name}`); await gezeichnet();
       const r = await dateiPruefen(liste[i], modus);
       const z: Zeile = { e: liste[i], ...r };
-      if (modus === "raus") { setLaeuft(`Bereinige ${liste[i].name}`); z.kopie = await bereinigen(liste[i], r.text, mitPseudo).catch((err) => ({ dateien: [], punkte: [{ stufe: "hinweis" as const, kennung: "KEINE-KOPIE", satz: `Kopie ging nicht: ${(err as Error).message}` }] })); }
+      if (modus === "raus") { setLaeuft(`Bereinige ${liste[i].name}`); await gezeichnet(); z.kopie = await bereinigen(liste[i], r.text, mitPseudo).catch((err) => ({ dateien: [], punkte: [{ stufe: "hinweis" as const, kennung: "KEINE-KOPIE", satz: `Kopie ging nicht: ${(err as Error).message}` }] })); }
       neu.push(z);
     }
     setZeilen((alt) => [...neu, ...alt]); setLaeuft("");

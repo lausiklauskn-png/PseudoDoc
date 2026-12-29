@@ -15,7 +15,7 @@ const person = () => { const v = eins(VOR), n = eins(NA) + eins(NB); return { v,
 const betrag = () => `${ganz(5, 990)},${zwei(ganz(0, 99))} €`;
 /** @returns {{ text: string, geheim: string[], offen: string[] }} */
 function stueck(leute) {
-  const a = eins(leute), b = eins(leute), g = [a.v + " " + a.n, a.n], e = betrag(), t = eins([" | ", "\t", " ; "]), wahl = ganz(0, 9), str = `${eins(STR)} ${ganz(1, 180)}`, ort = `${ganz(20000, 29999)} ${eins(ORT)}`;
+  const a = eins(leute), b = eins(leute), g = [a.v + " " + a.n, a.n], e = betrag(), t = eins([" | ", "\t", " ; "]), wahl = ganz(0, 12), str = `${eins(STR)} ${ganz(1, 180)}`, ort = `${ganz(20000, 29999)} ${eins(ORT)}`;
   const reihe = mal(ganz(2, 7), () => eins(leute)).filter((x, i, l) => l.indexOf(x) === i), alle = reihe.flatMap((x) => [x.v + " " + x.n, x.n]);
   if (wahl === 0) return { text: `Sehr geehrte${eins(["r Herr", " Frau"])} ${a.n},\n\nIhre Rechnung über ${e} ist noch offen. Bitte zahlen Sie bis Freitag.\n\nMit freundlichen Grüßen\n${b.v} ${b.n}`, geheim: [a.n, b.n, b.v + " " + b.n], offen: [e, "Rechnung"] };
   if (wahl === 1) return { text: `${a.v} ${a.n}\n${str}\n${ort}\n\nBetreff: Heizung ausgefallen\nSeit Montag ist die Heizung kalt. Mieter ist Herr ${b.v} ${b.n}.`, geheim: [...g, b.n, str, ort], offen: ["Heizung ausgefallen"] };
@@ -25,6 +25,13 @@ function stueck(leute) {
   if (wahl === 5) return { text: `Kundennummer: ${a.nr}\nVersicherte Person: ${a.v} ${a.n}\nGeburtsdatum: ${a.geb}\nErstattung: ${e}`, geheim: [a.nr, ...g, a.geb], offen: [e, "Erstattung"] };
   if (wahl === 6) return { text: `${eins(["Bäckerei", "Hausverwaltung", "Tischlerei", "Autohaus"])} ${a.n}\nAngebot über ${e}, gültig vier Wochen.`, geheim: [a.n], offen: [e, "Angebot"] };
   if (wahl === 7) return { text: `Frau ${a.v} ${a.n}, geb. ${a.geb}, wohnhaft ${str}, ${ort}, klagt über Schmerzen. Termin am 03.12.2026.`, geheim: [...g, a.geb, str, ort], offen: ["Schmerzen", "03.12.2026"] };
+  if (wahl >= 10) {   // zwei Tabellen nacheinander, Spalten in jeder Reihenfolge, mit und ohne Leerzeilen (Fund der Prüfung vom 29.12.2026)
+    const eine = () => { const l = mal(ganz(1, 4), () => eins(leute)), f = eins(["Vor Nach", "Nachname", "Nachname, Vorname"]), tr = f.includes(",") ? eins([" | ", "\t", " ; "]) : eins([" | ", "\t", " ; ", ", "]);
+      const sp = [[f === "Vor Nach" ? "Name" : f, (x) => (f === "Vor Nach" ? x.v + " " + x.n : f === "Nachname" ? x.n : x.n + ", " + x.v), (x) => (f === "Nachname" ? [x.n] : [x.v + " " + x.n, x.n + ", " + x.v, x.n])],
+        ...[[eins(["Kundennummer", "Kunden-Nr."]), (x) => x.nr, (x) => [x.nr]], ["Geburtsdatum", (x) => x.geb, (x) => [x.geb]], ["Datum", () => "01.03.2026", () => []], ["Klasse", () => "3a", () => []]].sort(() => z() - .5).slice(0, ganz(1, 3))].sort(() => z() - .5);
+      return { text: sp.map((c) => c[0]).join(tr) + "\n" + eins(["", "", "\n"]) + l.map((x) => sp.map((c) => c[1](x)).join(tr)).join(eins(["\n", "\n", "\n\n"])), geheim: l.flatMap((x) => sp.flatMap((c) => c[2](x))) }; };
+    const t1 = eine(), t2 = eine(); return { text: t1.text + eins(["\n", "\n\n", "\n\nWeitere Angaben:\n"]) + t2.text, geheim: [...t1.geheim, ...t2.geheim], offen: [] };
+  }
   if (wahl === 8) return { text: `Herr ${a.v} ${a.n} fährt einen Ottomotor. Telefon 0${ganz(150, 179)} ${ganz(1000000, 9999999)}`, geheim: g, offen: ["Ottomotor"] };
   return { text: `Schrauben 4 x 40${t}${e}\nDübel 8 mm${t}3,20 €\nSumme${t}${betrag()}`, geheim: [], offen: ["Schrauben", "Dübel", e, "Summe"] };
 }

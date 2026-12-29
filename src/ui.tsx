@@ -55,3 +55,6 @@ export function Ablaufbild({ schritte, label }: { schritte: Schritt[]; label: st
 export function Seitentitel({ symbol, titel, info }: { symbol: ReactNode; titel: string; info?: ReactNode }) {
   return <div className="page-title"><span className="page-title-icon">{symbol}</span><h1>{titel}</h1>{info}</div>;
 }
+
+/** Wartet, bis der Browser die Anzeige gezeichnet hat: Verdecken rechnet am Stück, ein Hinweis davor käme sonst erst danach. (Im Hintergrund zeichnet er nicht, dann nach 60 ms.) */
+export const gezeichnet = () => new Promise<void>((ok) => { requestAnimationFrame(() => setTimeout(ok)); setTimeout(ok, 60); });
