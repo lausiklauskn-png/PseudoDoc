@@ -7,6 +7,7 @@ import { box, drin, inBox, anfasserZiehen, vieleckDoppeltipp, Verlauf, ausPixeln
 import { zipBauen, docxBauen } from "../lib/pseudo/pakete.ts";
 import { zipEintrag, officeText } from "../lib/bausteine/zip.ts";
 import { runMaskeSelfTests } from "../lib/maske/maske.ts";
+import { leckSuchen } from "../lib/maske-liste/maske.ts";
 import { rueckwegPruefen, gesamt } from "../lib/pseudo/rueckweg.ts";
 import { officeBereinigen, pdfAusBildern, kopieName } from "../lib/pseudo/bereinigen.ts";
 
@@ -84,6 +85,26 @@ ok("Korrektur: „immer verdecken“ greift", !r2.stuecke[1].fassung.includes("S
     ok(`„darf bleiben“ (${wo}): Nachname allein und andere Personen bleiben verdeckt`, x.match(/Brink/g).length === 1 && !/Mooskamp/.test(x), x);
   }
   ok("„darf bleiben“: Nachname allein in der Zuordnung", /^Ole Brink fragen, Herrn ⟦/.test(nur.frei.text), nur.frei.text);
+}
+
+{ // Tabellen, „darf bleiben“ mit einem einzelnen Wort, falsches Leck (0.2.3, 29.12.2026)
+  const eins = (text, korr = {}) => { const d = auftragMaskieren(p, [{ kennung: "D01", pfad: "a.txt", art: "text", text, fassung: "", funde: 0, unsicher: [], leck: null, schon: false }], { verdecken: [], bleibt: [], ...korr }); return { ...d.stuecke[0], map: d.map, zurueck: antwortenZurueck(p, [{ name: "a.md", text: d.stuecke[0].fassung }], d.map)[0].text }; };
+  for (const t of [" | ", "\t", " ; "]) { const text = `Name${t}Kundennummer${t}Geburtsdatum\nOtto Mooskamp${t}4711882${t}03.04.1980\nZoraya Quendelin${t}99812${t}12.11.2004`, e = eins(text);
+    ok(`Tabelle (${JSON.stringify(t)}): Nummer und Geburtsdatum unter der Überschrift verdeckt, Rückweg gleich`, !/Mooskamp|Quendelin|4711882|99812|1980|2004/.test(e.fassung) && !e.leck && e.zurueck === text, e.fassung); }
+  const lang = `Name | Kundennummer\n${Array.from({ length: 90 }, (_, i) => `Otto Moos${"abcdefghij"[i % 10]}${"klmnopqrs"[Math.floor(i / 10)]}kamp | ${30100 + i}`).join("\n")}`, la = eins(lang);
+  ok("Lange Tabelle: auch hinter dem ersten Abschnitt verdeckt, Rückweg gleich", !/kamp|30[12]\d\d/.test(la.fassung) && la.zurueck === lang, la.fassung.slice(0, 600));
+  const o = eins("Herr Otto Quendelin fährt. Otto wartet. Bäckerei Mooskamp fragt.", { bleibt: ["Otto"], verdecken: ["Otto"] });
+  ok("„darf bleiben“ mit einem Wort gibt nur dieses Wort frei, nicht den Namen darum", !/Quendelin|Mooskamp/.test(o.fassung) && /Otto wartet\./.test(o.fassung), o.fassung);
+  ok("… und das Wort steht nicht mehr in der Zuordnung (Bilder)", !Object.entries(o.map).some(([k, v]) => v === "Otto" && !o.fassung.includes(k)), JSON.stringify(o.map));
+  const m = eins("Otto kommt mit dem Ottomotor.", { verdecken: ["Otto"] });
+  ok("„Otto“ verdeckt, „Ottomotor“ ist kein Leck", !m.leck && /⟧ kommt mit dem Ottomotor/.test(m.fassung), `${m.leck} ${m.fassung}`);
+  ok("Ein wirkliches Leck sperrt weiter", eins("⟦PSEUDONYMISIERT v1⟧\nText").schon === true && leckSuchen("Otto kommt", { "⟦NAME-1⟧": "Otto" }) === "Otto");
+  const satz = "Bitte an Frau Zoraya Quendelin schreiben, Kundennummer: 4711882, Antwort bis 03.12.2026.", fs = freiVerdecken(p, satz, { verdecken: [], bleibt: [] });
+  ok("Eigener Auftrag: hinter der Nummer bleibt der Satz lesbar", !/Quendelin|4711882/.test(fs.frei.text) && fs.frei.text.includes("Antwort bis 03.12.2026."), fs.frei.text);
+  const fi = eins("Hausverwaltung Mooskamp\nHerr Otto Mooskamp, Autohaus Quendelin"); ok("Beide Masken: keine nimmt der anderen den Halt (Name samt Firmenwort)", !/Mooskamp|Quendelin|Hausverwaltung|Autohaus|Otto/.test(fi.fassung), fi.fassung);
+  const icd = eins("Diagnose: I10.90, E11.9\nFrau Zoraya Quendelin"); ok("Diagnose mit Gruppe wie bisher", /⟦ICD-\d+⟧ \[Kreislauf\]/.test(icd.fassung) && !/I10|E11|Quendelin/.test(icd.fassung), icd.fassung);
+  const kl = eins("Schreib Frau Otto und Herrn Otto Quellmann, dass die Otto GmbH liefert."); ok("„Frau Otto“ neben der „Otto GmbH“ verdeckt", !/Frau Otto|Quellmann/.test(kl.fassung) && !kl.leck, `${kl.leck} ${kl.fassung}`);
+  const ang = "Familienstand: ledig\nName: Otto Quendelin", an = eins(ang); ok("Rückweg auch hinter „Familienstand“", an.zurueck === ang, an.zurueck);
 }
 
 { // Listen mit einer Personenspalte (28.12.2026).

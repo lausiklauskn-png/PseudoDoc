@@ -45,6 +45,11 @@ Adresse: https://lausiklauskn-png.github.io/PseudoDoc/ (leitet auf `app/`). Plan
   Quendelin“) absichtlich lesbar, hier sind sie verdeckt. „Ole Brink darf bleiben“ steht wieder ganz da, auch wenn „Brink“ allein verdeckt ist
   (`bleibtGanz`). ⚠ Lesbar bleiben kann der Vorname bei der Überschrift „Vorname Nachname“ vor mehreren Leerzeichen und der Name bei Kommas
   neben Beträgen mit Komma (an die Quelle gemeldet). Proben: Kern 115, Oberfläche 71. Nicht am Gerät.
+- **0.2.3 (29.12.2026, Entwurf):** zwei Fassungen der Maske zusammen (`lib/pseudo/doppelt.ts`), nie nacheinander (die erste nähme der zweiten den Halt): die neuere (`lib/maske-liste/` @ `b7afc77`: Nummern und
+  Geburtstage in Tabellen) und die bisherige (`lib/maske/`, verdeckt auch Namen in Firmen) lesen denselben Text, verdeckt wird jede Stelle, die eine von beiden findet. „Darf bleiben“ kennt keine von beiden, es wird
+  danach zurückgesetzt (`bleibtGanz`); ein einzelnes Wort steht nur frei, wenn es allein steht. Lange Texte gehen in Abschnitten durch die neuere Maske (`abschnitte`).
+  **Bei jeder Änderung daran `node scripts/messung-maske.mjs 600 <Startzahl>` mit mehreren Startzahlen:** lesbar, gesperrt und Rückweg müssen 0 sein. Wer `lib/pseudo/`
+  übernimmt (Datei-Organizer), braucht dazu `lib/maske-liste/`. Nicht am Gerät.
 - Pseudonymisiert ist nicht anonym – das steht hinter dem „?“ und im Datenschutz.
 
 ## Pro (Android, Windows)

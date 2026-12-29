@@ -30,8 +30,8 @@ const QUELLEN = {
   familienakte: { pfad: process.env.FAMILIENAKTE || "../Meine-Familienakte", dateien: {
     "lib/maske.ts": "lib/maske/maske.ts", "lib/ki-auftrag.ts": "lib/maske/ki-auftrag.ts", "lib/namensmuster.ts": "lib/maske/namensmuster.ts",
     "public/native/25_pseudonym.js": "src/public/vendor/maske/25_pseudonym.js" } },
-  // Nur `listeMitTrenner` (Namen in Listen mit einer Personenspalte) aus einem neueren Stand. Die ganze Maske bleibt beim Stand oben: die neuere lässt
-  // Namen in Firmen („Bäckerei Quendelin“) absichtlich lesbar, PseudoDoc verdeckt sie.
+  // Neuerer Stand der Maske (Tabellen, Listen). Er ersetzt den oben nicht: er lässt Namen in Firmen („Bäckerei Quendelin“) absichtlich lesbar, PseudoDoc verdeckt sie.
+  // Darum lesen beide denselben Text (lib/pseudo/doppelt.ts).
   "familienakte-liste": { pfad: process.env.FAMILIENAKTE_LISTE || "../Meine-Familienakte", dateien: {
     "lib/maske.ts": "lib/maske-liste/maske.ts", "lib/ki-auftrag.ts": "lib/maske-liste/ki-auftrag.ts", "lib/namensmuster.ts": "lib/maske-liste/namensmuster.ts" } },
   "datei-organizer": { pfad: process.env.DATEI_ORGANIZER || "../Datei-Organizer", dateien: {
