@@ -60,7 +60,7 @@ unterschreiben den Feed und laden nach `family-projekt.de/updates/pseudodoc/` ho
 
 **0.2.3** – in Arbeit (Entwurf, Android Code 23): „Was ist neu“: Nummern und Geburtsdaten in Tabellen („Name | Kundennummer | Geburtsdatum“) werden verdeckt. „Darf bleiben“
 mit einem einzelnen Wort („Otto“) gibt nur dieses Wort frei, nicht mehr „Otto Quendelin“. Kein falscher Halt mehr, wenn ein verdecktes Wort in einem anderen steckt („Otto“,
-„Ottomotor“). Sehr lange Namenslisten brauchen länger (1000 Namen rund 15 Sekunden).
+„Ottomotor“). Sehr lange Namenslisten brauchen länger (1000 Namen rund 10 Sekunden); dabei steht „Angaben werden verdeckt …“ da. Diagnosen nennen der KI nicht mehr die Krankheitsgruppe. Der eigene Auftrag wird erst in der Tipppause verdeckt.
 
 **0.2.2** – ✅ veröffentlicht am 28.12.2026 (Nachweis `docs/VEROEFFENTLICHUNG-0.2.2.json`; nicht erneut ausgeben, nächste 0.2.3). Ablauf (nur auf Klaus' Wort), beide Läufe von `main`, in dieser Reihenfolge:
 1. `android-release.yml`: `tag` = `v0.2.2`, `commit` = voller aktueller `main`-Commit (Prüfung „android“ dort grün), `bestaetigung` = `ja`,

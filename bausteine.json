@@ -13,9 +13,9 @@
   },
   "familienakte-liste": {
    "repo": "lausiklauskn-png/Meine-Familienakte",
-   "commit": "b7afc77",
+   "commit": "338b724",
    "dateien": {
-    "lib/maske-liste/maske.ts": "3535ea64121632395db1c2fbcc78dc4d32076b04d3514f6822ec12206722fb7d",
+    "lib/maske-liste/maske.ts": "6b5de06045cff159490cbc4af2e681a336790993568f20e4386dd6d1a9df2b5d",
     "lib/maske-liste/ki-auftrag.ts": "451687e54dabb1a82a2e8eb5328571bb9dd490317244b8db37b3b42e9757462c",
     "lib/maske-liste/namensmuster.ts": "5c7e41e9542e890f85c0d36b750bb5d0a43013359a9a926daf9fc27b5ea67479"
    }
